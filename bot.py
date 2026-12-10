@@ -26,7 +26,7 @@ def handle_response(text: str):
         return 'علیک سلام'
     elif 'how are you' in user_text or 'چطوری' in user_text:
         return 'ممنون توخوبی؟'
-    elif 'I love code' in user_text:
+    elif 'i love code' in user_text:
         return "عالیه پس خوب جایی اومدی"
     return 'متوجه نشدم'
 
@@ -42,7 +42,7 @@ async def handle_message(updata: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if chat_type in ('group', 'supergroup'):
         if (bot_username in text.lower()):
-            t = text.replace(bot_username, '').strip()
+            t = text.replace(bot_username, "").strip()
             response = handle_response(t)
         else:
             return
