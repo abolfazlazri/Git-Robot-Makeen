@@ -1,21 +1,30 @@
 class AuthService:
 
-    def authenticate(self, account_number: int, password: str, balance: float = 0):
+    def authenticate(
+            self,
+            username: str,
+            password: str,
+            balance: float = 0,
+            tel_id: str,
+            firstname: str
+            ):
 
-        account = self.db.get_account(account_number)
+        user = self.db.get_user(username)
 
-        if account:
-            if account.password == password:
-                return account
+        if user:
+            if user.password == password:
+                return user
 
             else:
                 return "invalid password"
 
         else:
-            new_account = self.db.create_account(
-                account_number,
+            new_user = self.db.create_user(
+                username,
                 password,
-                balance
+                balance,
+                tel_id,
+                firstname
             )
 
-            return new_account
+            return new_user
