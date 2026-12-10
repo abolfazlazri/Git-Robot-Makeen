@@ -8,7 +8,7 @@ class AuthService:
             tel_id: str,
             firstname: str
             ):
-
+        # TODO: repository
         user = self.db.get_user(username)
 
         if user:
@@ -19,6 +19,7 @@ class AuthService:
                 return "invalid password"
 
         else:
+            # TODO: repository
             new_user = self.db.create_user(
                 username,
                 password,
