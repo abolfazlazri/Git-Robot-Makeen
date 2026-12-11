@@ -1,6 +1,6 @@
 from datetime import datetime
 
-class Transaction:
+class AccountService:
 
     def show_balance(self: "User") -> float:
         return self.balance
@@ -21,3 +21,19 @@ class Transaction:
         )
         # TODO: repository
         saved_transaction(transaction)
+        return self.balance
+
+    def widraw(self: "User", amount: float, category: str, is_shared: bool) -> float:
+        # TODO: decoratore
+        self.balance -= amount
+        transaction = Transaction(
+            user=self,
+            amount=amount,
+            category=category,
+            transaction_type= "widraw",
+            created_at=datetime.now(),
+            is_shared = is_shared
+        )
+        # TODO: repository
+        saved_transaction(transaction)
+        return self.balance
