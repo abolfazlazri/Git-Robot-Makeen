@@ -4,9 +4,9 @@ class AuthService:
             self,
             username: str,
             password: str,
-            balance: float = 0,
             tel_id: str,
-            firstname: str
+            firstname: str,
+            balance: float = 0
             ):
         # TODO: repository
         user = self.db.get_user(username)

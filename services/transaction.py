@@ -10,7 +10,7 @@ class AccountService:
         return get_transactions(self)
 
     def deposit(self: "User", amount: float, category: str) -> float:
-        # TODO: decoratore
+        # TODO: decorator
         self.balance += amount
         transaction = Transaction(
             user = self,
@@ -23,15 +23,20 @@ class AccountService:
         saved_transaction(transaction)
         return self.balance
 
-    def widraw(self: "User", amount: float, category: str, is_shared: bool) -> float:
-        # TODO: decoratore
+    def withdraw(self: "User", amount: float, category: str, is_shared: bool) -> float:
+        # TODO: decorator
         self.balance -= amount
+
+        if is_shared:
+            creatـsplit(self, amount, category)
+
+
         transaction = Transaction(
-            user=self,
-            amount=amount,
-            category=category,
-            transaction_type= "widraw",
-            created_at=datetime.now(),
+            user = self,
+            amount = amount,
+            category = category,
+            transaction_type =  "withdraw",
+            created_at = datetime.now(),
             is_shared = is_shared
         )
         # TODO: repository
