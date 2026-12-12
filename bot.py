@@ -1,7 +1,7 @@
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
-token = '9073382203:AAGZ7a9DX5x_mBrbaSlG6cqI-vL6jDGxvgM'
+token = 'ربات ما'
 bot_username = '@Transaction_Makeenbot'
 
 
