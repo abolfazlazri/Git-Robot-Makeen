@@ -4,34 +4,43 @@ from services.split_service import SplitService
 
 class TransactionCoordinator:
 
+
+    # TODO: Retrieve the session from the database
+    def __init__(self, session):
+        self.account_service = AccountService(session)
+        self.split_service = SplitService(session)
+
+
     def creat_transaction(
-            self: "User",
+            self,
+            user: "User",
             amount: float,
             category: str,
             is_shared: bool,
-            participant: list["User"] = None
+            participant: list["User"] = None,
             ):
 
-        transaction = AccountService.withdraw(
-            self,
+        transaction = self.account_service.withdraw(
+            user,
             amount,
             category,
             is_shared
         )
 
         if is_shared:
-            SplitService.creat_split(transaction)
+            self.split_service.creat_split(transaction)
 
-            SplitService.calculate_shared(self, transaction, participant)
+            self.split_service.calculate_shared(user, transaction, participant)
 
         return transaction
 
 
     def split_exist_transaction(
-            self: "User",
-            transaction: Transaction,
+            self,
+            user: "User",
+            transaction: "Transaction",
             participant: list["User"]
             ):
 
-        SplitService.creat_split(transaction)
-        SplitService.calculate_shared(self, transaction, participant)
+        self.split_service.creat_split(transaction)
+        self.split_service.calculate_shared(user, transaction, participant)

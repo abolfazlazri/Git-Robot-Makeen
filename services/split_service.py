@@ -1,10 +1,22 @@
 from datetime import datetime
+from models.sharedـtransaction import SharedTransaction
+from models.sharedـtransaction_item import SharedTransactionItem
+from repositories.shared_transaction_repository import SharedTransactionRepository
+from repositories.shared_transaction_item_repository import ExpenseShareRepository
+
+
 
 class SplitService:
 
-    @staticmethod
+
+    # TODO: Retrieve the session from the database
+    def __init__(self, session):
+        self.shared_transaction_repository = SharedTransactionRepository(session)
+        self.shared_transaction_item_repository = ExpenseShareRepository(session)
+
     def creat_split(
-            transaction: Transaction,
+            self,
+            transaction: "Transaction",
             ):
 
         shared_transaction = SharedTransaction(
@@ -12,12 +24,14 @@ class SplitService:
             created_at = datetime.now(),
         )
 
-        # TODO: repository
+        self.shared_transaction_repository.add(shared_transaction)
         return shared_transaction
 
+
     def calculate_shared(
-            self: "User",
-            transaction: Transaction,
+            self,
+            user: "User",
+            transaction: "Transaction",
             participant: list["User"],
             ):
 
@@ -25,11 +39,11 @@ class SplitService:
 
         shared_item = SharedTransactionItem(
             transaction_id = transaction.id,
-            user_id = self.id,
+            user_id = user.id,
             amount = shared_amount,
             status = "paid"
         )
-        # TODO: repository
+        self.shared_transaction_item_repository.add(shared_item)
 
         for user in participant:
             shared_item = SharedTransactionItem(
@@ -38,4 +52,4 @@ class SplitService:
                 amount = shared_amount,
                 status = "pending"
             )
-            # TODO: repository
+            self.shared_transaction_item_repository.add(shared_item)

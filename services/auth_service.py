@@ -1,4 +1,13 @@
+from models.user import User
+from repositories.implementations.user_repository import UserRepository
+
+
 class AuthService:
+
+
+    # TODO: Retrieve the session from the database
+    def __init__(self, session):
+        self.user_repository = UserRepository(session)
 
     def authenticate(
             self,
@@ -8,8 +17,8 @@ class AuthService:
             firstname: str,
             balance: float = 0
             ):
-        # TODO: repository
-        user = self.db.get_user(username)
+
+        user = self.user_repository.get_by_username(username)
 
         if user:
             if user.password == password:
@@ -19,13 +28,13 @@ class AuthService:
                 return "invalid password"
 
         else:
-            # TODO: repository
-            new_user = self.db.create_user(
+            new_user = User(
                 username,
                 password,
                 balance,
                 tel_id,
                 firstname
             )
+            self.user_repository.add(new_user)
 
             return new_user

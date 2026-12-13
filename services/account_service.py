@@ -1,40 +1,46 @@
 from datetime import datetime
+from models.transaction import Transaction
+from repositories.implementations.transaction_repository import TransactionRepository
+
 
 class AccountService:
 
-    def show_balance(self: "User") -> float:
-        return self.balance
 
-    def show_transactions(self: "User"):
-        # TODO: repository
-        return get_transactions(self)
+    # TODO: Retrieve the session from the database
+    def __init__(self, session):
+        self.transaction_repository = TransactionRepository(session)
 
-    def deposit(self: "User", amount: float, category: str) -> Transaction:
+    @staticmethod
+    def show_balance(user: "User") -> float:
+        return user.balance
+
+    def show_transactions(self, user: "User"):
+        return self.transaction_repository.get_by_user_id(user)
+
+    def deposit(self, user: "User", amount: float, category: str) -> Transaction:
         # TODO: decorator
-        self.balance += amount
+        user.balance += amount
         transaction = Transaction(
-            user = self,
+            user = user,
             amount = amount,
             category = category,
             transaction_type = "deposit",
             created_at = datetime.now()
         )
-        # TODO: repository
-        saved_transaction(transaction)
+        self.transaction_repository.add(transaction)
         return transaction
 
-    def withdraw(self: "User", amount: float, category: str, is_shared: bool) -> Transaction:
+    def withdraw(self, user: "User", amount: float, category: str, is_shared: bool) -> Transaction:
         # TODO: decorator
-        self.balance -= amount
+        user.balance -= amount
 
         transaction = Transaction(
-            user = self,
+            user = user,
             amount = amount,
             category = category,
             transaction_type =  "withdraw",
             created_at = datetime.now(),
             is_shared = is_shared
         )
-        # TODO: repository
-        saved_transaction(transaction)
+        self.transaction_repository.add(transaction)
         return transaction
