@@ -1,6 +1,6 @@
 from sqlalchemy import Column,INTEGER,String,ForeignKey
 from sqlalchemy.orm import relationship
-from database import base 
+from models.database import base 
 class sharedTransationItem(base):
     __tablename__ ='expensesSharing'
     id = Column(INTEGER,primary_key=True)

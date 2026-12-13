@@ -2,7 +2,7 @@ from sqlalchemy import  Column, Integer, String , ForeignKey,Boolean
 from sqlalchemy.orm import relationship 
 from sqlalchemy import DateTime
 from datetime import datetime
-from database import base
+from models.database import base
 class Transaction(base):
     __tablename__= 'Transaction'
     id = Column(Integer,primary_key=True) 
