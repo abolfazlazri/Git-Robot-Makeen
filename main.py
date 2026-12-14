@@ -1,20 +1,9 @@
-import os
-from dotenv import load_dotenv
-from telegram.ext import Application
-from interfaces.handlers import register_handlers
+from models.database import engine
+from models.base import Base
 
-def main():
+from models.user import User
+from models.transaction import Transaction
+from models.shared_transaction import SharedTransaction
+from models.shared_transaction_item import SharedTransactionItem
 
-    load_dotenv()
-
-    token = os.getenv('bot token')
-
-    application = Application.builder().token(token).build()
-    register_handlers(application)
-
-    print('Run Robot...')
-    application.run_polling(poll_interval=2)
-
-
-if __name__ == '__main__':
-    main()
+Base.metadata.create_all(engine)
