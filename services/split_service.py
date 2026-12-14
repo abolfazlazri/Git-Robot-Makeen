@@ -36,6 +36,7 @@ class SplitService:
 
         shared_amount = transaction.amount / (len(participant) + 1)
 
+        # TODO: enum
         shared_item = SharedTransactionItem(
             transaction_id = transaction.id,
             user_id = user.id,
@@ -44,6 +45,7 @@ class SplitService:
         )
         self.shared_transaction_item_repository.add(shared_item)
 
+        # TODO: enum
         for user in participant:
             shared_item = SharedTransactionItem(
                 transaction_id = transaction.id,
@@ -52,3 +54,18 @@ class SplitService:
                 status = "pending"
             )
             self.shared_transaction_item_repository.add(shared_item)
+
+    def settle_debt(
+            self,
+            user: "User",
+            target: "User",
+            transaction: "SharedTransactionItem"
+            ):
+
+        # TODO: repository
+        self.account_sevice.withdraw(user, transaction.amount, is_shared = True)
+        # TODO: enum
+        self.account_sevice.deposit(target, transaction.amount, category = "cart to cart")
+
+        # TODO: enum
+        transaction.status = "paid"
