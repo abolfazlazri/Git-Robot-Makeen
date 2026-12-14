@@ -21,7 +21,7 @@ class TransactionCoordinator:
             ):
 
         transaction = self.account_service.withdraw(
-            user,
+            user.id,
             amount,
             category,
             is_shared

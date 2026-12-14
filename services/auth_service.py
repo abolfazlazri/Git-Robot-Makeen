@@ -14,7 +14,7 @@ class AuthService:
             username: str,
             password: str,
             tel_id: str,
-            firstname: str,
+            first_name: str,
             balance: float = 0
             ):
 
@@ -33,7 +33,7 @@ class AuthService:
                 password,
                 balance,
                 tel_id,
-                firstname
+                first_name
             )
             self.user_repository.add(new_user)
 

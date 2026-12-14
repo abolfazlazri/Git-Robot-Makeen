@@ -5,7 +5,6 @@ from repositories.shared_transaction_repository import SharedTransactionReposito
 from repositories.shared_transaction_item_repository import ExpenseShareRepository
 
 
-
 class SplitService:
 
 

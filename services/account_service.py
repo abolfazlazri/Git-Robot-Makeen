@@ -15,17 +15,19 @@ class AccountService:
         return user.balance
 
     def show_transactions(self, user: "User"):
-        return self.transaction_repository.get_by_user_id(user)
+        return self.transaction_repository.get_by_user_id(user.id)
 
     def deposit(self, user: "User", amount: float, category: str) -> Transaction:
         # TODO: decorator
         user.balance += amount
+
         transaction = Transaction(
-            user = user,
+            user_id = user.id,
             amount = amount,
             category = category,
             transaction_type = "deposit",
-            created_at = datetime.now()
+            created_at = datetime.now(),
+            is_shared = False
         )
         self.transaction_repository.add(transaction)
         return transaction
@@ -35,7 +37,7 @@ class AccountService:
         user.balance -= amount
 
         transaction = Transaction(
-            user = user,
+            user_id = user.id,
             amount = amount,
             category = category,
             transaction_type =  "withdraw",
