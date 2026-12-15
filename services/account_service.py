@@ -11,13 +11,13 @@ class AccountService:
         self.transaction_repository = TransactionRepository(session)
 
     @staticmethod
-    def show_balance(user: "User") -> float:
+    async def show_balance(user: "User") -> float:
         return user.balance
 
-    def show_transactions(self, user: "User"):
-        return self.transaction_repository.get_by_user_id(user.id)
+    async def show_transactions(self, user: "User"):
+        return await self.transaction_repository.get_by_user_id(user.id)
 
-    def deposit(self, user: "User", amount: float, category: str) -> Transaction:
+    async def deposit(self, user: "User", amount: float, category: str) -> Transaction:
         # TODO: decorator
         user.balance += amount
 
@@ -29,10 +29,10 @@ class AccountService:
             created_at = datetime.now(),
             is_shared = False
         )
-        self.transaction_repository.add(transaction)
+        await self.transaction_repository.add(transaction)
         return transaction
 
-    def withdraw(self, user: "User", amount: float, category: str, is_shared: bool) -> Transaction:
+    async def withdraw(self, user: "User", amount: float, category: str, is_shared: bool) -> Transaction:
         # TODO: decorator
         user.balance -= amount
 
@@ -44,5 +44,5 @@ class AccountService:
             created_at = datetime.now(),
             is_shared = is_shared
         )
-        self.transaction_repository.add(transaction)
+        await self.transaction_repository.add(transaction)
         return transaction
