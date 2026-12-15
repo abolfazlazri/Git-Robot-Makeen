@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from models.shared_transaction_item import SharedTransactionItem
 
 
-class SharedTransactionRepositoryInterface(ABC):
+class SharedTransactionItemRepositoryInterface(ABC):
 
     @abstractmethod
     def add(self, expense_share: SharedTransactionItem) -> SharedTransactionItem:

@@ -3,19 +3,19 @@ from sqlalchemy import select
 
 from models.shared_transaction import SharedTransaction
 from repositories.interfaces.shared_transaction_repository_interface import (
-    ShareTransactionRepositoryInterface
+    SharedTransactionRepositoryInterface
 )
 
 
-class ShareTransactionRepository(ShareTransactionRepositoryInterface):
+class SharedTransactionRepository(SharedTransactionRepositoryInterface):
 
     def __init__(self, session):
         self.session = session
 
-    def add(self, share_transaction: SharedTransaction) -> SharedTransaction:
-        self.session.add(share_transaction)
+    def add(self, shared_transaction: SharedTransaction) -> SharedTransaction:
+        self.session.add(shared_transaction)
         self.session.flush()
-        return share_transaction
+        return shared_transaction
 
     def get_by_id(self, share_id: int) -> SharedTransaction | None:
         stmt = select(SharedTransaction).where(
@@ -28,7 +28,7 @@ class ShareTransactionRepository(ShareTransactionRepositoryInterface):
     ) -> SharedTransaction | None:
 
         stmt = select(SharedTransaction).where(
-            SharedTransaction.tr_id == transaction_id
+            SharedTransaction.transaction_id == transaction_id
         )
         return self.session.scalar(stmt)
 
@@ -36,15 +36,15 @@ class ShareTransactionRepository(ShareTransactionRepositoryInterface):
         stmt = select(SharedTransaction)
         return self.session.scalars(stmt).all()
 
-    def update(self, share_transaction: SharedTransaction) -> SharingExpenses:
-        return self.session.merge(share_transaction)
+    def update(self, shared_transaction: SharedTransaction) -> SharedTransaction:
+        return self.session.merge(shared_transaction)
 
     def delete(self, share_id: int) -> bool:
-        share_transaction = self.get_by_id(share_id)
+        shared_transaction = self.get_by_id(share_id)
 
-        if share_transaction is None:
+        if shared_transaction is None:
             return False
 
-        self.session.delete(share_transaction)
+        self.session.delete(shared_transaction)
         self.session.flush()
         return True

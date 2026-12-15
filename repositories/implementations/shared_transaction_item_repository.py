@@ -1,21 +1,22 @@
 
 from sqlalchemy import select
 
+from models.transaction import Transaction
 from models.shared_transaction_item import SharedTransactionItem
 from repositories.interfaces.shared_transaction_item_repository_interface import (
-    ExpenseShareRepositoryInterface
+    SharedTransactionItemRepositoryInterface
 )
 
 
-class ExpenseShareRepository(ExpenseShareRepositoryInterface):
+class SharedTransactionItemRepository(SharedTransactionItemRepositoryInterface):
 
     def __init__(self, session):
         self.session = session
 
-    def add(self, expense_share: SharedTransactionItem) -> SharedTransactionItem:
-        self.session.add(expense_share)
+    def add(self, shared_transaction_item: SharedTransactionItem) -> SharedTransactionItem:
+        self.session.add(shared_transaction_item)
         self.session.flush()
-        return expense_share
+        return shared_transaction_item
 
     def get_by_id(self, share_id: int) -> SharedTransactionItem | None:
         stmt = select(SharedTransactionItem).where(
@@ -34,7 +35,7 @@ class ExpenseShareRepository(ExpenseShareRepositoryInterface):
     ) -> list[SharedTransactionItem]:
 
         stmt = select(SharedTransactionItem).where(
-            SharedTransactionItem.tra_id == transaction_id
+            SharedTransactionItem.transaction_id == transaction_id
         )
         return self.session.scalars(stmt).all()
 
@@ -44,15 +45,24 @@ class ExpenseShareRepository(ExpenseShareRepositoryInterface):
         )
         return self.session.scalars(stmt).all()
 
-    def update(self, expense_share: SharedTransactionItem) -> SharedTransactionItem:
-        return self.session.merge(expense_share)
+    def update(self, shared_transaction_item: SharedTransactionItem) -> SharedTransactionItem:
+        return self.session.merge(shared_transaction_item)
 
     def delete(self, share_id: int) -> bool:
-        expense_share = self.get_by_id(share_id)
+        shared_transaction_item = self.get_by_id(share_id)
 
-        if expense_share is None:
+        if shared_transaction_item is None:
             return False
 
-        self.session.delete(expense_share)
+        self.session.delete(shared_transaction_item)
         self.session.flush()
         return True
+
+    def get_shared_transaction_item_with_category(self, transaction_id):
+        stmt = (
+            select(SharedTransactionItem, Transaction.category_name)
+            .join(Transaction, SharedTransactionItem.transaction_id == Transaction.id)
+            .where(SharedTransactionItem.transaction_id == Transaction.id)
+        )
+        return self.session.execute(stmt).all()
+    
