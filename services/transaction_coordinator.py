@@ -28,7 +28,7 @@ class TransactionCoordinator:
         )
 
         if is_shared:
-            self.split_service.creat_split(transaction)
+            self.split_service.create_split(transaction)
 
             self.split_service.calculate_shared(user, transaction, participant)
 
@@ -42,5 +42,5 @@ class TransactionCoordinator:
             participant: list["User"]
             ):
 
-        self.split_service.creat_split(transaction)
+        self.split_service.create_split(transaction)
         self.split_service.calculate_shared(user, transaction, participant)

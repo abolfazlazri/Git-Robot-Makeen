@@ -13,7 +13,7 @@ class SplitService:
         self.shared_transaction_repository = SharedTransactionRepository(session)
         self.shared_transaction_item_repository = ExpenseShareRepository(session)
 
-    def creat_split(
+    def create_split(
             self,
             transaction: "Transaction",
             ):
