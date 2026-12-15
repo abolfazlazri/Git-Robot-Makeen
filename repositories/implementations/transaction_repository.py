@@ -17,27 +17,27 @@ class TransactionRepository(ITransactionRepository, BaseRepository):
         stmt = select(Transaction).where(
             Transaction.user_id == user_id, 
             Transaction.category_name == category_name)
-        return self.session.scalars(stmt).all()
+        return await self.session.scalars(stmt).all()
 
     async def get_by_date_range(self, user_id: int, start_date, end_date) -> list[Transaction]:
         stmt = select(Transaction).where(
             Transaction.user_id == user_id, 
             Transaction.created_at >= start_date, 
             Transaction.created_at <= end_date)
-        return self.session.scalars(stmt).all()
+        return await self.session.scalars(stmt).all()
 
     async def get_by_type(self, user_id: int, transaction_type: str) -> list[Transaction]:
         stmt = select(Transaction).where(
             Transaction.user_id == user_id, 
             Transaction.transaction_type == transaction_type)
-        return self.session.scalars(stmt).all()
+        return await self.session.scalars(stmt).all()
 
     async def delete(self, transaction_id: int) -> bool:
-        transaction = self.get_by_id(transaction_id)
+        transaction = await self.get_by_id(transaction_id)
 
         if transaction is None:
             return False
 
-        self.session.delete(transaction)
-        self.session.flush()
+        await self.session.delete(transaction)
+        await self.session.flush()
         return True

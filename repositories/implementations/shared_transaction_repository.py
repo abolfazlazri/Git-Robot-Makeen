@@ -10,9 +10,6 @@ class SharedTransactionRepository(ISharedTransactionRepository, BaseRepository):
     def __init__(self, session):
         super().__init__(session, SharedTransaction)
 
-    async def __init__(self, session):
-        self.session = session
-
     async def get_by_transaction_id(self, transaction_id: int) -> SharedTransaction | None:
         stmt = select(SharedTransaction).where(
             SharedTransaction.transaction_id == transaction_id)
