@@ -36,22 +36,21 @@ class SplitService:
 
         shared_amount = transaction.amount / (len(participant) + 1)
 
-        # TODO: enum
-        shared_item = SharedTransactionItem(
-            transaction_id = transaction.id,
-            user_id = user.id,
-            amount = shared_amount,
-            status = "paid"
-        )
-        await self.shared_transaction_item_repository.add(shared_item)
+        all_participants = [user, *participant]
 
         # TODO: enum
-        for user in participant:
+        for participant_user in all_participants:
+
+            if participant_user.id == user.id:
+                status = "paid"
+            else:
+                status = "pending"
+                
             shared_item = SharedTransactionItem(
                 transaction_id = transaction.id,
                 user_id = user.id,
                 amount = shared_amount,
-                status = "pending"
+                status = status
             )
             await self.shared_transaction_item_repository.add(shared_item)
 
