@@ -9,7 +9,7 @@ class AuthService:
     def __init__(self, session):
         self.user_repository = UserRepository(session)
 
-    def authenticate(
+    async def authenticate(
             self,
             username: str,
             password: str,
@@ -18,7 +18,7 @@ class AuthService:
             balance: float = 0
             ):
 
-        user = self.user_repository.get_by_username(username)
+        user = await self.user_repository.get_by_username(username)
 
         if user:
             if user.password == password:
@@ -35,6 +35,6 @@ class AuthService:
                 tel_id,
                 first_name
             )
-            self.user_repository.add(new_user)
+            await self.user_repository.add(new_user)
 
             return new_user
