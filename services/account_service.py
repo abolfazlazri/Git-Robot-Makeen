@@ -1,6 +1,7 @@
 from datetime import datetime
 from models.transaction import Transaction
 from repositories.implementations.transaction_repository import TransactionRepository
+from repositories.implementations.user_repository import UserRepository
 
 
 class AccountService:
@@ -9,6 +10,7 @@ class AccountService:
     # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.transaction_repository = TransactionRepository(session)
+        self.user_repository = UserRepository(session)
 
     @staticmethod
     async def show_balance(user: "User") -> float:
@@ -30,6 +32,7 @@ class AccountService:
             is_shared = False
         )
         await self.transaction_repository.add(transaction)
+        await self.user_repository.update(user)
         return transaction
 
     async def withdraw(self, user: "User", amount: float, category: str, is_shared: bool) -> Transaction:
@@ -45,4 +48,5 @@ class AccountService:
             is_shared = is_shared
         )
         await self.transaction_repository.add(transaction)
+        await self.user_repository.update(user)
         return transaction
