@@ -13,7 +13,7 @@ class SplitService:
         self.shared_transaction_repository = SharedTransactionRepository(session)
         self.shared_transaction_item_repository = ExpenseShareRepository(session)
 
-    def create_split(
+    async def create_split(
             self,
             transaction: "Transaction",
             ):
@@ -23,11 +23,11 @@ class SplitService:
             created_at = datetime.now(),
         )
 
-        self.shared_transaction_repository.add(shared_transaction)
+        await self.shared_transaction_repository.add(shared_transaction)
         return shared_transaction
 
 
-    def calculate_shared(
+    async def calculate_shared(
             self,
             user: "User",
             transaction: "Transaction",
@@ -43,7 +43,7 @@ class SplitService:
             amount = shared_amount,
             status = "paid"
         )
-        self.shared_transaction_item_repository.add(shared_item)
+        await self.shared_transaction_item_repository.add(shared_item)
 
         # TODO: enum
         for user in participant:
@@ -53,9 +53,9 @@ class SplitService:
                 amount = shared_amount,
                 status = "pending"
             )
-            self.shared_transaction_item_repository.add(shared_item)
+            await self.shared_transaction_item_repository.add(shared_item)
 
-    def settle_debt(
+    async def settle_debt(
             self,
             user: "User",
             target: "User",
@@ -63,9 +63,9 @@ class SplitService:
             ):
 
         # TODO: repository
-        self.account_sevice.withdraw(user, transaction.amount, is_shared = True)
+        await self.account_sevice.withdraw(user, transaction.amount, is_shared = True)
         # TODO: enum
-        self.account_sevice.deposit(target, transaction.amount, category = "cart to cart")
+        await self.account_sevice.deposit(target, transaction.amount, category = "cart to cart")
 
         # TODO: enum
         transaction.status = "paid"
