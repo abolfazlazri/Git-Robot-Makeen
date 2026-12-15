@@ -11,7 +11,7 @@ class TransactionCoordinator:
         self.split_service = SplitService(session)
 
 
-    def creat_transaction(
+    async def creat_transaction(
             self,
             user: "User",
             amount: float,
@@ -20,7 +20,7 @@ class TransactionCoordinator:
             participant: list["User"] = None,
             ):
 
-        transaction = self.account_service.withdraw(
+        transaction = await self.account_service.withdraw(
             user.id,
             amount,
             category,
@@ -28,19 +28,19 @@ class TransactionCoordinator:
         )
 
         if is_shared:
-            self.split_service.create_split(transaction)
+            await self.split_service.create_split(transaction)
 
-            self.split_service.calculate_shared(user, transaction, participant)
+            await self.split_service.calculate_shared(user, transaction, participant)
 
         return transaction
 
 
-    def split_exist_transaction(
+    async def split_exist_transaction(
             self,
             user: "User",
             transaction: "Transaction",
             participant: list["User"]
             ):
 
-        self.split_service.create_split(transaction)
-        self.split_service.calculate_shared(user, transaction, participant)
+        await self.split_service.create_split(transaction)
+        await self.split_service.calculate_shared(user, transaction, participant)
