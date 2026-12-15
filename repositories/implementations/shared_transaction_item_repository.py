@@ -1,68 +1,40 @@
-
 from sqlalchemy import select
-
-from models.transaction import Transaction
 from models.shared_transaction_item import SharedTransactionItem
 from repositories.interfaces.shared_transaction_item_repository_interface import (
-    SharedTransactionItemRepositoryInterface
-)
+    ISharedTransactionItemRepository)
+from repositories.implementations.base_repository import BaseRepository
 
 
-class SharedTransactionItemRepository(SharedTransactionItemRepositoryInterface):
+class SharedTransactionItemRepository(ISharedTransactionItemRepository, BaseRepository):
 
     def __init__(self, session):
-        self.session = session
+        super().__init__(session, SharedTransactionItem)
 
-    def add(self, shared_transaction_item: SharedTransactionItem) -> SharedTransactionItem:
-        self.session.add(shared_transaction_item)
-        self.session.flush()
-        return shared_transaction_item
-
-    def get_by_id(self, share_id: int) -> SharedTransactionItem | None:
+    async def get_by_user_id(self, user_id: int) -> list[SharedTransactionItem]:
         stmt = select(SharedTransactionItem).where(
-            SharedTransactionItem.id == share_id
-        )
-        return self.session.scalar(stmt)
+            SharedTransactionItem.user_id == user_id)
+        return await self.session.scalars(stmt).all()
 
-    def get_by_user_id(self, user_id: int) -> list[SharedTransactionItem]:
+    async def get_by_transaction_id(self, transaction_id: int) -> list[SharedTransactionItem]:
         stmt = select(SharedTransactionItem).where(
-            SharedTransactionItem.user_id == user_id
-        )
-        return self.session.scalars(stmt).all()
+            SharedTransactionItem.transaction_id == transaction_id)
+        return await self.session.scalars(stmt).all()
 
-    def get_by_transaction_id(
-        self, transaction_id: int
-    ) -> list[SharedTransactionItem]:
-
+    async def get_by_user_and_status(self, user_id: int, status: str) -> list[SharedTransactionItem]:
         stmt = select(SharedTransactionItem).where(
-            SharedTransactionItem.transaction_id == transaction_id
-        )
-        return self.session.scalars(stmt).all()
+            SharedTransactionItem.user_id == user_id,
+            SharedTransactionItem.status == status)
+        
+        result = await self.session.scalars(stmt)
 
-    def get_by_status(self, status: str) -> list[SharedTransactionItem]:
-        stmt = select(SharedTransactionItem).where(
-            SharedTransactionItem.status == status
-        )
-        return self.session.scalars(stmt).all()
-
-    def update(self, shared_transaction_item: SharedTransactionItem) -> SharedTransactionItem:
-        return self.session.merge(shared_transaction_item)
-
-    def delete(self, share_id: int) -> bool:
-        shared_transaction_item = self.get_by_id(share_id)
+        return result.all()
+    
+    async def delete(self, share_id: int) -> bool:
+        shared_transaction_item = await self.get_by_id(share_id)
 
         if shared_transaction_item is None:
             return False
 
-        self.session.delete(shared_transaction_item)
-        self.session.flush()
+        await self.session.delete(shared_transaction_item)
+        await self.session.flush()
         return True
-
-    def get_shared_transaction_item_with_category(self, transaction_id):
-        stmt = (
-            select(SharedTransactionItem, Transaction.category_name)
-            .join(Transaction, SharedTransactionItem.transaction_id == Transaction.id)
-            .where(SharedTransactionItem.transaction_id == Transaction.id)
-        )
-        return self.session.execute(stmt).all()
-    
