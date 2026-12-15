@@ -29,11 +29,11 @@ class AuthService:
 
         else:
             new_user = User(
-                username,
-                password,
-                balance,
-                tel_id,
-                first_name
+                username = username,
+                password = password,
+                balance = balance,
+                tel_id = tel_id,
+                first_name = first_name
             )
             await self.user_repository.add(new_user)
 
