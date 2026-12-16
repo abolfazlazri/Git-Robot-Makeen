@@ -31,7 +31,7 @@ class AccountService:
             user_id = user.id,
             amount = amount,
             category = category,
-            transaction_type =  DEPOSIT.value,
+            transaction_type =  TransactionType.DEPOSIT.value,
             created_at = datetime.now(),
             is_shared = is_shared
         )
@@ -54,7 +54,7 @@ class AccountService:
             user_id = user.id,
             amount = amount,
             category = category,
-            transaction_type =  WITHDRAW.value,
+            transaction_type =  TransactionType.WITHDRAW.value,
             created_at = datetime.now(),
             is_shared = is_shared
         )

@@ -23,8 +23,7 @@ class AuthService:
                 return user
 
             else:
-                return "invalid password"
-
+                raise ValueError("Invalid password")
         else:
             new_user = User(
                 username = username,

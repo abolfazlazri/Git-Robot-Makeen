@@ -34,7 +34,7 @@ class SplitService:
     async def calculate_shared(
             self,
             user: "User",
-            transaction: "Transaction",
+            transaction: "SharedTransaction",
             participant_shares: dict[str, float],
             ):
 
@@ -52,13 +52,14 @@ class SplitService:
                 status = SharedTransactionStatus.PENDING.value
 
             shared_item = SharedTransactionItem(
-                transaction_id = transaction.id,
+                transaction_id = transaction.transaction_id,
                 user_id = get_user.id,
                 amount = amount,
                 status = status
             )
             await self.shared_transaction_item_repository.add(shared_item)
 
+    # TODO: target invalid
     async def settle_debt(
             self,
             user: "User",
