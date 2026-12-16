@@ -15,7 +15,7 @@ class TransactionCoordinator:
             amount: float,
             category: str,
             is_shared: bool,
-            participant: list["User"] = None,
+            participant_shares: dict[str, float] = None,
             ):
 
         transaction = await self.account_service.withdraw(
@@ -28,7 +28,7 @@ class TransactionCoordinator:
         if is_shared:
             await self.split_service.create_split(transaction)
 
-            await self.split_service.calculate_shared(user, transaction, participant)
+            await self.split_service.calculate_shared(user, transaction, participant_shares)
 
         return transaction
 
@@ -37,8 +37,8 @@ class TransactionCoordinator:
             self,
             user: "User",
             transaction: "Transaction",
-            participant: list["User"]
+            participant_shares: dict[str, float]
             ):
 
         await self.split_service.create_split(transaction)
-        await self.split_service.calculate_shared(user, transaction, participant)
+        await self.split_service.calculate_shared(user, transaction, participant_shares)
