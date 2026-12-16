@@ -16,9 +16,6 @@ class AccountService:
     async def show_balance(user: "User") -> float:
         return user.balance
 
-    async def show_transactions(self, user: "User"):
-        return await self.transaction_repository.get_by_user_id(user.id)
-
     async def deposit(
             self,
             user: "User",
@@ -64,3 +61,27 @@ class AccountService:
         await self.transaction_repository.add(transaction)
         await self.user_repository.update(user)
         return transaction
+
+    async def show_all_transactions(self, user: "User") -> list[Transaction]:
+        return await self.transaction_repository.get_by_user_id(user.id)
+
+    async def show_transactions_filter_by_category(
+            self,
+            user: "User",
+            category: str
+    ) -> list[Transaction]:
+
+        return await self.transaction_repository.get_by_category(user.id, category)
+
+    async def show_transactions_filter_by_date(
+        self,
+        user: "User",
+        start_date : date,
+        end_date : date
+) -> list[Transaction]:
+
+        return await self.transaction_repository.get_by_date_range(
+            user.id,
+            start_date,
+            end_date
+        )
