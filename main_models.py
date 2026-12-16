@@ -1,4 +1,4 @@
-from models.database import engine
+from utils.database import engine
 from models.base import Base
 
 from models.user import User
