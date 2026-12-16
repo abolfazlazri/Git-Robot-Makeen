@@ -18,7 +18,7 @@ class AccountService:
     async def show_transactions(self, user: "User"):
         return await self.transaction_repository.get_by_user_id(user.id)
 
-    async def deposit(self, user: "User", amount: float, category: str) -> Transaction:
+    async def deposit(self, user: "User", amount: float, category: str, is_shared) -> Transaction:
         # TODO: decorator
         user.balance += amount
 
@@ -28,7 +28,7 @@ class AccountService:
             category = category,
             transaction_type = "deposit",
             created_at = datetime.now(),
-            is_shared = False
+            is_shared = is_shared
         )
         await self.transaction_repository.add(transaction)
         await self.user_repository.update(user)

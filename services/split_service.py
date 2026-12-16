@@ -60,9 +60,19 @@ class SplitService:
             ):
 
         # TODO: repository
-        await self.account_sevice.withdraw(user, transaction.amount, is_shared = True)
+        await self.account_sevice.withdraw(
+            user,
+            transaction.amount,
+            transaction.category,
+            is_shared = True
+        )
         # TODO: enum
-        await self.account_sevice.deposit(target, transaction.amount, category = "cart to cart")
+        await self.account_sevice.deposit(
+            target,
+            transaction.amount,
+            category = "cart to cart",
+            is_shared = True
+        )
 
         # TODO: enum
         transaction.status = "paid"
