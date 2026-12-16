@@ -4,8 +4,6 @@ from repositories.implementations.user_repository import UserRepository
 
 class AuthService:
 
-
-    # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.user_repository = UserRepository(session)
 

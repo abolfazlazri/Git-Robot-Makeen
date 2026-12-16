@@ -4,8 +4,6 @@ from services.split_service import SplitService
 
 class TransactionCoordinator:
 
-
-    # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.account_service = AccountService(session)
         self.split_service = SplitService(session)

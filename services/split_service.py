@@ -7,8 +7,6 @@ from repositories.shared_transaction_item_repository import ExpenseShareReposito
 
 class SplitService:
 
-
-    # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.shared_transaction_repository = SharedTransactionRepository(session)
         self.shared_transaction_item_repository = ExpenseShareRepository(session)
@@ -45,7 +43,7 @@ class SplitService:
                 status = "paid"
             else:
                 status = "pending"
-                
+
             shared_item = SharedTransactionItem(
                 transaction_id = transaction.id,
                 user_id = user.id,

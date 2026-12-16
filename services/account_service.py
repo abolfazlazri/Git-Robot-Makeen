@@ -7,7 +7,6 @@ from repositories.implementations.user_repository import UserRepository
 class AccountService:
 
 
-    # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.transaction_repository = TransactionRepository(session)
         self.user_repository = UserRepository(session)
