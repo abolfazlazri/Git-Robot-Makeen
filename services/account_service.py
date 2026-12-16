@@ -19,7 +19,14 @@ class AccountService:
     async def show_transactions(self, user: "User"):
         return await self.transaction_repository.get_by_user_id(user.id)
 
-    async def deposit(self, user: "User", amount: float, category: str, is_shared) -> Transaction:
+    async def deposit(
+            self,
+            user: "User",
+            amount: float,
+            category: str,
+            is_shared: bool
+    ) -> Transaction:
+
         # TODO: decorator
         user.balance += amount
 
@@ -35,7 +42,14 @@ class AccountService:
         await self.user_repository.update(user)
         return transaction
 
-    async def withdraw(self, user: "User", amount: float, category: str, is_shared: bool) -> Transaction:
+    async def withdraw(
+            self,
+            user: "User",
+            amount: float,
+            category: str,
+            is_shared: bool
+    ) -> Transaction:
+
         # TODO: decorator
         user.balance -= amount
 
