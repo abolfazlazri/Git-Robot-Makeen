@@ -57,20 +57,20 @@ class SplitService:
             self,
             user: "User",
             target: "User",
-            transaction: "SharedTransactionItem"
+            shared_transaction_item: "SharedTransactionItem"
             ):
 
 
         await self.account_sevice.withdraw(
             user,
-            transaction.amount,
-            transaction.category,
+            shared_transaction_item.amount,
+            shared_transaction_item.transaction.category_name,
             is_shared = True
         )
 
         await self.account_sevice.deposit(
             target,
-            transaction.amount,
+            shared_transaction_item.amount,
             category = PORTION.value,
             is_shared = True
         )
