@@ -3,8 +3,10 @@ from models.sharedـtransaction import SharedTransaction
 from models.sharedـtransaction_item import SharedTransactionItem
 from repositories.shared_transaction_repository import SharedTransactionRepository
 from repositories.shared_transaction_item_repository import ExpenseShareRepository
+from repositories.user_repository import UserRepository
 from enums.shared_transaction_status import SharedTransactionStatus
 from enums.deposit_transaction_category import DepositCategory
+from services.account_service import AccountService
 
 
 class SplitService:
@@ -12,6 +14,8 @@ class SplitService:
     def __init__(self, session):
         self.shared_transaction_repository = SharedTransactionRepository(session)
         self.shared_transaction_item_repository = ExpenseShareRepository(session)
+        self.user_repository = UserRepository(session)
+        self.account_service = AccountService(session)
 
     async def create_split(
             self,
@@ -31,24 +35,26 @@ class SplitService:
             self,
             user: "User",
             transaction: "Transaction",
-            participant: list["User"],
+            participant_shares: dict[str, float],
             ):
 
-        shared_amount = transaction.amount / (len(participant) + 1)
+        for username, amount in participant_shares.items():
 
-        all_participants = [user, *participant]
+            get_user = await self.user_repository.get_by_username(username)
 
-        for participant_user in all_participants:
+            if get_user is None:
+                raise ValueError(f"user {username} not found")
 
-            if participant_user.id == user.id:
-                status = PAID.value
+
+            if get_user.id == user.id:
+                status = SharedTransactionStatus.PAID.value
             else:
-                status = PENDING.value
+                status = SharedTransactionStatus.PENDING.value
 
             shared_item = SharedTransactionItem(
                 transaction_id = transaction.id,
-                user_id = user.id,
-                amount = shared_amount,
+                user_id = get_user.id,
+                amount = amount,
                 status = status
             )
             await self.shared_transaction_item_repository.add(shared_item)
@@ -60,19 +66,26 @@ class SplitService:
             shared_transaction_item: "SharedTransactionItem"
             ):
 
+        if shared_transaction_item.status == SharedTransactionStatus.PAID.value:
+            raise ValueError("This debt has already been paid")
 
-        await self.account_sevice.withdraw(
+
+        await self.account_service.withdraw(
             user,
             shared_transaction_item.amount,
             shared_transaction_item.transaction.category_name,
             is_shared = True
         )
 
-        await self.account_sevice.deposit(
+        await self.account_service.deposit(
             target,
             shared_transaction_item.amount,
-            category = PORTION.value,
+            category = DepositCategory.PORTION.value,
             is_shared = True
         )
 
-        transaction.status = PAID.value
+        shared_transaction_item.status = SharedTransactionStatus.PAID.value
+
+        await self.shared_transaction_item_repository.update(
+            shared_transaction_item
+        )
