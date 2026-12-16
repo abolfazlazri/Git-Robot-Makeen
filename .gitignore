@@ -1,4 +1,6 @@
 bot.py
 .idea
+.vscode
+.env
 venv
 .env
