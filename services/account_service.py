@@ -2,6 +2,7 @@ from datetime import datetime
 from models.transaction import Transaction
 from repositories.implementations.transaction_repository import TransactionRepository
 from repositories.implementations.user_repository import UserRepository
+from enums.transaction_type import TransactionType
 
 
 class AccountService:
@@ -26,7 +27,7 @@ class AccountService:
             user_id = user.id,
             amount = amount,
             category = category,
-            transaction_type = "deposit",
+            transaction_type =  DEPOSIT.value,
             created_at = datetime.now(),
             is_shared = is_shared
         )
@@ -42,7 +43,7 @@ class AccountService:
             user_id = user.id,
             amount = amount,
             category = category,
-            transaction_type =  "withdraw",
+            transaction_type =  WITHDRAW.value,
             created_at = datetime.now(),
             is_shared = is_shared
         )

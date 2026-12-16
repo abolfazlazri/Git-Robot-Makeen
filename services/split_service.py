@@ -3,6 +3,8 @@ from models.sharedـtransaction import SharedTransaction
 from models.sharedـtransaction_item import SharedTransactionItem
 from repositories.shared_transaction_repository import SharedTransactionRepository
 from repositories.shared_transaction_item_repository import ExpenseShareRepository
+from enums.shared_transaction_status import SharedTransactionStatus
+from enums.deposit_transaction_category import DepositCategory
 
 
 class SplitService:
@@ -36,13 +38,12 @@ class SplitService:
 
         all_participants = [user, *participant]
 
-        # TODO: enum
         for participant_user in all_participants:
 
             if participant_user.id == user.id:
-                status = "paid"
+                status = PAID.value
             else:
-                status = "pending"
+                status = PENDING.value
 
             shared_item = SharedTransactionItem(
                 transaction_id = transaction.id,
@@ -59,20 +60,19 @@ class SplitService:
             transaction: "SharedTransactionItem"
             ):
 
-        # TODO: repository
+
         await self.account_sevice.withdraw(
             user,
             transaction.amount,
             transaction.category,
             is_shared = True
         )
-        # TODO: enum
+
         await self.account_sevice.deposit(
             target,
             transaction.amount,
-            category = "cart to cart",
+            category = PORTION.value,
             is_shared = True
         )
 
-        # TODO: enum
-        transaction.status = "paid"
+        transaction.status = PAID.value
