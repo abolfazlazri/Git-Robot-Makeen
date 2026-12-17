@@ -4,6 +4,7 @@ from interfaces.handlers.transactions import TransactionHandler
 from interfaces.handlers.reports import ReportHandler
 from interfaces.handlers.groups import GroupHandler
 from interfaces.handlers.settlements import SettlementHandler
+from interfaces.handlers.admin import AdminHandler
 
 
 class HandlerRegistry:
@@ -16,6 +17,7 @@ class HandlerRegistry:
         self.reports = ReportHandler()
         self.groups = GroupHandler()
         self.settlements = SettlementHandler()
+        self.admin = AdminHandler()
 
     def register(self, application):
         # ConversationHandlerها ابتدا ثبت می‌شوند تا مکالمه‌های فعال اولویت داشته باشند.
@@ -29,4 +31,6 @@ class HandlerRegistry:
         for handler in self.groups.get_handlers():
             application.add_handler(handler)
         for handler in self.settlements.get_handlers():
+            application.add_handler(handler)
+        for handler in self.admin.get_handlers():
             application.add_handler(handler)
