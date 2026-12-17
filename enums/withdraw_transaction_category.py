@@ -6,5 +6,5 @@ class WithdrawCategory(Enum):
     SHOPPING = "خرید"
     HOUSE = "خانه"
     ENTERTAINMENT = "تفریح"
-    OTHER = "other"
+    OTHER = "سایر"
     
