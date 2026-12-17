@@ -16,6 +16,7 @@ class MainMenu:
     BTN_LOGIN = "🔐 ورود"
     BTN_BACK = "🔙 منوی اصلی"
     BTN_CANCEL = "لغو"
+    BTN_LOGOUT = "🚪 خروج از حساب"
     BTN_ADMIN = "🛠 پنل مدیریت"
 
     main_menu = ReplyKeyboardMarkup(
@@ -24,6 +25,7 @@ class MainMenu:
             [BTN_REPORT, BTN_HISTORY],
             [BTN_GROUPS, BTN_SETTLEMENT],
             [BTN_ACCOUNT, BTN_SETTINGS],
+            [BTN_LOGOUT],
         ], resize_keyboard=True,
     )
     admin_main_menu = ReplyKeyboardMarkup(
@@ -32,6 +34,7 @@ class MainMenu:
             [BTN_REPORT, BTN_HISTORY],
             [BTN_GROUPS, BTN_SETTLEMENT],
             [BTN_ACCOUNT, BTN_SETTINGS],
+            [BTN_LOGOUT],
             [BTN_ADMIN],
         ], resize_keyboard=True,
     )
