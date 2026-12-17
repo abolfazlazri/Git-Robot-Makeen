@@ -68,10 +68,10 @@ class AccountService:
     async def show_transactions_filter_by_category(
             self,
             user: "User",
-            category: str
+            category: list[str]
     ) -> list[Transaction]:
 
-        return await self.transaction_repository.get_by_category(user.id, category)
+        return await self.transaction_repository.get_by_category(user.id, *category)
 
     async def show_transactions_filter_by_date(
         self,
