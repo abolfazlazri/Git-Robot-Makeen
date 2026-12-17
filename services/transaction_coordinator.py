@@ -42,3 +42,6 @@ class TransactionCoordinator:
 
         await self.split_service.create_split(transaction)
         await self.split_service.calculate_shared(user, transaction, participant_shares)
+
+        transaction.is_shared = True
+        await self.transaction_repository.update(transaction)
