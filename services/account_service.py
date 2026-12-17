@@ -85,3 +85,14 @@ class AccountService:
             start_date,
             end_date
         )
+
+    async def show_transactions_filter_by_type(
+    self,
+    user: "User",
+    type: str
+) -> list[Transaction]:
+
+        return await self.transaction_repository.get_by_type(
+            user.id,
+            type
+        )
