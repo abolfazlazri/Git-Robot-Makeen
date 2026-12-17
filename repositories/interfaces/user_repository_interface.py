@@ -1,0 +1,17 @@
+from repositories.interfaces.irepository import IRepository
+from abc import abstractmethod
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.user import User
+
+
+class IUserRepository(IRepository):
+
+    @abstractmethod
+    async def get_by_tel_id(self, tel_id: str) -> User | None:
+        pass
+
+    @abstractmethod
+    async def get_by_username(self, username: str) -> User | None:
+        pass
