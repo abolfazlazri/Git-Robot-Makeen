@@ -11,4 +11,3 @@ class SharedTransactionItem(Base):
     status = Column(String, default='pending')
     shared_transaction = relationship('SharedTransaction', back_populates='items')
     user = relationship('User', back_populates='shared_transaction_items')
-    transaction = relationship("Transaction", back_populates="shared_transaction_items")
