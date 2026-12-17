@@ -1,5 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 from models.transaction import Transaction
+from models.user import User
 from repositories.implementations.transaction_repository import TransactionRepository
 from repositories.implementations.user_repository import UserRepository
 from enums.transaction_type import TransactionType
@@ -25,13 +26,15 @@ class AccountService:
             is_shared: bool
     ) -> Transaction:
 
-        # TODO: decorator
+        if amount <= 0:
+            raise ValueError("مبلغ باید بیشتر از صفر باشد.")
+
         user.balance += amount
 
         transaction = Transaction(
             user_id = user.id,
             amount = amount,
-            category = category,
+            category_name = category,
             transaction_type =  TransactionType.DEPOSIT.value,
             created_at = datetime.now(),
             is_shared = is_shared
@@ -48,13 +51,17 @@ class AccountService:
             is_shared: bool
     ) -> Transaction:
 
-        # TODO: decorator
+        if amount <= 0:
+            raise ValueError("مبلغ باید بیشتر از صفر باشد.")
+        if amount > user.balance:
+            raise ValueError(f"موجودی کافی نیست. موجودی فعلی: {user.balance:,} تومان")
+
         user.balance -= amount
 
         transaction = Transaction(
             user_id = user.id,
             amount = amount,
-            category = category,
+            category_name = category,
             transaction_type =  TransactionType.WITHDRAW.value,
             created_at = datetime.now(),
             is_shared = is_shared
