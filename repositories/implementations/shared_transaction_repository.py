@@ -5,7 +5,7 @@ from repositories.interfaces.shared_transaction_repository_interface import (
 from repositories.implementations.base_repository import BaseRepository
 
 
-class SharedTransactionRepository(ISharedTransactionRepository, BaseRepository):
+class SharedTransactionRepository(BaseRepository, ISharedTransactionRepository):
 
     def __init__(self, session):
         super().__init__(session, SharedTransaction)
@@ -17,7 +17,7 @@ class SharedTransactionRepository(ISharedTransactionRepository, BaseRepository):
 
     async def get_all(self) -> list[SharedTransaction]:
         stmt = select(SharedTransaction)
-        return await self.session.scalars(stmt).all()
+        return list((await self.session.scalars(stmt)).all())
 
     async def delete(self, share_id: int) -> bool:
         shared_transaction = await self.get_by_id(share_id)
