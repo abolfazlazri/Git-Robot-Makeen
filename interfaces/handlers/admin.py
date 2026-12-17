@@ -25,6 +25,7 @@ class AdminHandler:
             await update.effective_message.reply_text("شما دسترسی ادمین ندارید.")
             return
 
+        # TODO: عملیات مدیریتی (فهرست کاربران، گزارش کلی).
         await update.effective_message.reply_text(
             "به پنل مدیریت خوش آمدید.\n"
             "در این نسخه فقط ورودی پنل اضافه شده و عملیات مدیریتی هنوز سرویس ندارد.",
