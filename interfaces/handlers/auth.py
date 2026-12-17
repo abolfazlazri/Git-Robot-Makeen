@@ -1,7 +1,15 @@
+
+import traceback
+
 from telegram import Update
 from telegram.ext import (
-    ContextTypes, ConversationHandler, CommandHandler, MessageHandler, filters,
+    ContextTypes,
+    ConversationHandler,
+    CommandHandler,
+    MessageHandler,
+    filters,
 )
+
 from interfaces.keyboards.main_menu import MainMenu
 from utils.validators import Validators
 from utils.database import SessionLocal
@@ -24,24 +32,30 @@ class AuthHandler:
             context.user_data["auth_action"] = "register"
         else:
             context.user_data["auth_action"] = "login"
+
         await update.message.reply_text(
-            "نام کاربری را وارد کن:", reply_markup=MainMenu.cancel_menu
+            "نام کاربری را وارد کن:",
+            reply_markup=MainMenu.cancel_menu
         )
         return self.USERNAME
 
     async def get_username(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         username = update.message.text.strip()
+
         if not Validators.validate_username(username):
             await update.message.reply_text(
                 "نام کاربری باید ۳ تا ۳۰ کاراکتر و شامل حروف انگلیسی، عدد یا _ باشد."
             )
             return self.USERNAME
+
         context.user_data["auth_username"] = username
+
         await update.message.reply_text("رمز عبور را وارد کن:")
         return self.PASSWORD
 
     async def get_password(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         password = update.message.text
+
         try:
             await update.message.delete()
         except Exception:
@@ -58,40 +72,48 @@ class AuthHandler:
         action = context.user_data.get("auth_action")
 
         try:
+            if action not in ("register", "login"):
+                raise ValueError("Invalid authentication action")
+
             async with SessionLocal() as session:
                 async with session.begin():
                     auth_service = AuthService(session)
+
+                    tel_id = str(telegram_user.id)
                     if action == "register":
                         user = await auth_service.register(
-                            username=username,
-                            password=password,
-                            tel_id=str(telegram_user.id),
-                            first_name=telegram_user.first_name or "",
+                            username, password, tel_id, telegram_user.first_name or ""
                         )
-                    elif action == "login":
-                        user = await auth_service.login(username, password)
                     else:
-                        raise ValueError("Invalid authentication action")
+                        user = await auth_service.login(username, password, tel_id)
 
             context.user_data["is_logged_in"] = True
             context.user_data["user_id"] = user.id
+
             keyboard = (
                 MainMenu.admin_main_menu
                 if AdminHandler.is_admin(telegram_user.id)
                 else MainMenu.main_menu
             )
+
             await update.effective_message.reply_text(
-                "ورود/ثبت‌نام موفق بود.", reply_markup=keyboard
+                "ورود/ثبت‌نام موفق بود.",
+                reply_markup=keyboard
             )
+
         except ValueError as error:
             await update.effective_message.reply_text(
-                str(error), reply_markup=MainMenu.auth_menu
+                str(error),
+                reply_markup=MainMenu.auth_menu
             )
+
         except Exception as error:
             print("Auth service error:", error)
+            traceback.print_exc()
+
             await update.effective_message.reply_text(
                 "خطا در ارتباط با سرویس احراز هویت.",
-                reply_markup=MainMenu.auth_menu,
+                reply_markup=MainMenu.auth_menu
             )
 
         self.clear_data(context)
@@ -99,24 +121,40 @@ class AuthHandler:
 
     async def cancel_auth(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         self.clear_data(context)
+
         await update.message.reply_text(
-            "عملیات لغو شد.", reply_markup=MainMenu.auth_menu
+            "عملیات لغو شد.",
+            reply_markup=MainMenu.auth_menu
         )
         return ConversationHandler.END
 
     def get_handler(self):
-        normal_text = filters.TEXT & ~filters.COMMAND & ~filters.Text([MainMenu.BTN_CANCEL])
+        normal_text = (
+            filters.TEXT
+            & ~filters.COMMAND
+            & ~filters.Text([MainMenu.BTN_CANCEL])
+        )
+
         return ConversationHandler(
-            entry_points=[MessageHandler(
-                filters.Text([MainMenu.BTN_REGISTER, MainMenu.BTN_LOGIN]), self.auth_start
-            )],
+            entry_points=[
+                MessageHandler(
+                    filters.Text([MainMenu.BTN_REGISTER, MainMenu.BTN_LOGIN]),
+                    self.auth_start
+                )
+            ],
             states={
-                self.USERNAME: [MessageHandler(normal_text, self.get_username)],
-                self.PASSWORD: [MessageHandler(normal_text, self.get_password)],
+                self.USERNAME: [
+                    MessageHandler(normal_text, self.get_username)
+                ],
+                self.PASSWORD: [
+                    MessageHandler(normal_text, self.get_password)
+                ],
             },
             fallbacks=[
                 CommandHandler("cancel", self.cancel_auth),
-                MessageHandler(filters.Text([MainMenu.BTN_CANCEL]), self.cancel_auth),
+                MessageHandler(
+                    filters.Text([MainMenu.BTN_CANCEL]),
+                    self.cancel_auth
+                ),
             ],
         )
-    
