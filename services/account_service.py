@@ -3,6 +3,10 @@ from models.transaction import Transaction
 from repositories.implementations.transaction_repository import TransactionRepository
 from repositories.implementations.user_repository import UserRepository
 from enums.transaction_type import TransactionType
+from utils.validators import (
+    is_amount_positive_decorator,
+    is_balance_sufficient_decorator
+)
 
 
 
@@ -17,6 +21,7 @@ class AccountService:
     async def show_balance(user: "User") -> float:
         return user.balance
 
+    @is_amount_positive_decorator
     async def deposit(
             self,
             user: "User",
@@ -25,7 +30,6 @@ class AccountService:
             is_shared: bool
     ) -> Transaction:
 
-        # TODO: decorator
         user.balance += amount
 
         transaction = Transaction(
@@ -40,6 +44,8 @@ class AccountService:
         await self.user_repository.update(user)
         return transaction
 
+    @is_amount_positive_decorator
+    @is_balance_sufficient_decorator
     async def withdraw(
             self,
             user: "User",
@@ -48,7 +54,6 @@ class AccountService:
             is_shared: bool
     ) -> Transaction:
 
-        # TODO: decorator
         user.balance -= amount
 
         transaction = Transaction(
@@ -69,7 +74,7 @@ class AccountService:
     async def show_transactions_filter_by_category(
             self,
             user: "User",
-            category: str
+            category: list[str]
     ) -> list[Transaction]:
 
         return await self.transaction_repository.get_by_category(user.id, category)
@@ -86,3 +91,16 @@ class AccountService:
             start_date,
             end_date
         )
+
+
+    async def show_transactions_filter_by_type(
+    self,
+    user: "User",
+    type: str
+) -> list[Transaction]:
+
+        return await self.transaction_repository.get_by_type(
+            user.id,
+            type
+        )
+

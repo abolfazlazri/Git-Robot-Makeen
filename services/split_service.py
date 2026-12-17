@@ -59,17 +59,15 @@ class SplitService:
             )
             await self.shared_transaction_item_repository.add(shared_item)
 
-    # TODO: target invalid
+    # TODO: Determine the correct parameter type
     async def settle_debt(
             self,
             user: "User",
-            target: "User",
             shared_transaction_item: "SharedTransactionItem"
             ):
 
         if shared_transaction_item.status == SharedTransactionStatus.PAID.value:
             raise ValueError("This debt has already been paid")
-
 
         await self.account_service.withdraw(
             user,
@@ -77,6 +75,9 @@ class SplitService:
             shared_transaction_item.transaction.category_name,
             is_shared = True
         )
+
+        target_id = shared_transaction_item.transaction.transaction.user_id
+        target = await self.user_repository.get_by_id(target_id)
 
         await self.account_service.deposit(
             target,
