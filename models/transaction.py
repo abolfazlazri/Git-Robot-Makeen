@@ -15,8 +15,5 @@ class Transaction(Base):
     created_at = Column(DateTime, default=datetime.now)
     is_shared = Column(Boolean, default=False)
     user = relationship('User', back_populates='transactions')
-    shared_transaction = relationship(
-        'SharedTransaction',
-        back_populates='transaction',
-        uselist=False
-    )
+    shared_transaction = relationship('SharedTransaction', back_populates='transaction', uselist=False)
+    shared_transaction_items = relationship("SharedTransactionItem", back_populates="transaction")
