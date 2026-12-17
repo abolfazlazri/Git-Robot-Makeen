@@ -5,8 +5,8 @@ from models.base import Base
 class User(Base):
     __tablename__ = 'users'
     id = Column(Integer, primary_key=True)
-    tel_id = Column(String(100))
-    username = Column(String(100))
+    tel_id = Column(String(100),index=True)
+    username = Column(String(100), index= True)
     password = Column(String(100))
     first_name = Column(String(100))
     balance = Column(Integer, default=0)

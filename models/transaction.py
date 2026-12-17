@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean,Index
 from sqlalchemy.orm import relationship
 from sqlalchemy import DateTime
 from datetime import datetime
@@ -6,6 +6,7 @@ from models.base import Base
 
 class Transaction(Base):
     __tablename__ = 'transactions'
+    __table_args__ =(Index('ix_transactions_user_date','user_id','created_at'),)
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"))
     category_name = Column(String(100))
