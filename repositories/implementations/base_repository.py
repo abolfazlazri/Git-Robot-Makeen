@@ -1,15 +1,15 @@
-from abc import ABC, abstractmethod
 from sqlalchemy import select
+from repositories.interfaces.irepository import IRepository
 
 
-class BaseRepository(ABC):
+class BaseRepository(IRepository):
     def __init__(self, session, model):
         self.session = session
         self.model = model
 
     async def add(self, obj):
         self.session.add(obj)
-        self.session.flush()
+        await self.session.flush()
         return obj
 
     async def get_by_id(self, obj_id: int):
