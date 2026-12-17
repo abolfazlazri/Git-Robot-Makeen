@@ -15,4 +15,3 @@ class Transaction(Base):
     is_shared = Column(Boolean, default=False)
     user = relationship('User', back_populates='transactions')
     shared_transaction = relationship('SharedTransaction', back_populates='transaction', uselist=False)
-    shared_transaction_items = relationship("SharedTransactionItem", back_populates="transaction")
