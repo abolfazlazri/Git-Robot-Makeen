@@ -1,0 +1,5 @@
+# همه مدل‌ها باید با هم بارگذاری شوند تا SQLAlchemy رابطه‌ها را پیدا کند.
+from models.user import User
+from models.transaction import Transaction
+from models.shared_transaction import SharedTransaction
+from models.shared_transaction_item import SharedTransactionItem
