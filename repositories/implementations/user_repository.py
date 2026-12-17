@@ -8,7 +8,19 @@ class UserRepository(BaseRepository):
 
     def __init__(self, session):
         super().__init__(session, User)
-        
+
+    async def get_user_for_update(self, user_id: int) -> User | None:
+
+        stmt = (
+            select(User)
+            .where(User.id == user_id)
+            .with_for_update()
+        )
+
+        result = await self.session.execute(stmt)
+
+        return result.scalar_one_or_none()
+            
     async def get_by_tel_id(self, tel_id: str) -> User | None:
         stmt = select(User).where(User.tel_id == tel_id)
         return await self.session.scalar(stmt)
