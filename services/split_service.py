@@ -59,7 +59,7 @@ class SplitService:
             )
             await self.shared_transaction_item_repository.add(shared_item)
 
-
+    # TODO: Determine the correct parameter type
     async def settle_debt(
             self,
             user: "User",
