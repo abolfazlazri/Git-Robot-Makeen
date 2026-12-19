@@ -4,7 +4,7 @@ from repositories.interfaces.user_repository_interface import IUserRepository
 from repositories.implementations.base_repository import BaseRepository
 
 
-class UserRepository(IUserRepository, BaseRepository):
+class UserRepository(BaseRepository, IUserRepository):
 
     def __init__(self, session):
         super().__init__(session, User)
