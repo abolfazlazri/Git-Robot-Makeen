@@ -17,7 +17,7 @@ class ISharedTransactionItemRepository(IRepository):
         pass
 
     @abstractmethod
-    async def get_by_status(self, status: str) -> list[SharedTransactionItem]:
+    async def get_by_user_and_status(self, user_id: int, status: str) -> list[SharedTransactionItem]:
         pass
 
     @abstractmethod
