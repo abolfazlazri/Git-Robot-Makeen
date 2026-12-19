@@ -1,5 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 from models.transaction import Transaction
+from models.user import User
 from repositories.implementations.transaction_repository import TransactionRepository
 from repositories.implementations.user_repository import UserRepository
 from enums.transaction_type import TransactionType
@@ -7,6 +8,7 @@ from utils.validators import (
     is_amount_positive_decorator,
     is_balance_sufficient_decorator
 )
+
 
 
 class AccountService:
@@ -29,12 +31,15 @@ class AccountService:
             is_shared: bool
     ) -> Transaction:
 
+        if amount <= 0:
+            raise ValueError("مبلغ باید بیشتر از صفر باشد.")
+
         user.balance += amount
 
         transaction = Transaction(
             user_id = user.id,
             amount = amount,
-            category = category,
+            category_name = category,
             transaction_type =  TransactionType.DEPOSIT.value,
             created_at = datetime.now(),
             is_shared = is_shared
@@ -53,12 +58,17 @@ class AccountService:
             is_shared: bool
     ) -> Transaction:
 
+        if amount <= 0:
+            raise ValueError("مبلغ باید بیشتر از صفر باشد.")
+        if amount > user.balance:
+            raise ValueError(f"موجودی کافی نیست. موجودی فعلی: {user.balance:,} تومان")
+
         user.balance -= amount
 
         transaction = Transaction(
             user_id = user.id,
             amount = amount,
-            category = category,
+            category_name = category,
             transaction_type =  TransactionType.WITHDRAW.value,
             created_at = datetime.now(),
             is_shared = is_shared
@@ -89,15 +99,4 @@ class AccountService:
             user.id,
             start_date,
             end_date
-        )
-
-    async def show_transactions_filter_by_type(
-    self,
-    user: "User",
-    type: str
-) -> list[Transaction]:
-
-        return await self.transaction_repository.get_by_type(
-            user.id,
-            type
         )
