@@ -22,7 +22,7 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 import models  # noqa: F401
 from models.base import Base
-from cofig.settings import DATABASE_URL
+from config.settings import DATABASE_URL
 
 target_metadata = Base.metadata
 
