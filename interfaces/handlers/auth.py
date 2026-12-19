@@ -14,6 +14,7 @@ from interfaces.keyboards.main_menu import MainMenu
 from utils.validators import Validators
 from utils.database import SessionLocal
 from services.auth_service import AuthService
+from utils.rate_limit import LoginLimiter
 from interfaces.handlers.admin import AdminHandler
 
 
@@ -21,6 +22,9 @@ class AuthHandler:
     """مدیریت مکالمه چندمرحله‌ای ورود و ثبت‌نام کاربران."""
 
     USERNAME, PASSWORD = range(2)
+
+    def __init__(self):
+        self.limiter = LoginLimiter()
 
     @staticmethod
     def clear_data(context):
@@ -70,6 +74,15 @@ class AuthHandler:
         telegram_user = update.effective_user
         username = context.user_data.get("auth_username")
         action = context.user_data.get("auth_action")
+        limit_key = str(telegram_user.id)
+
+        if action == "login" and self.limiter.is_blocked(limit_key):
+            await update.effective_message.reply_text(
+                "تلاش‌های ناموفق زیاد بود. چند دقیقه بعد دوباره امتحان کن.",
+                reply_markup=MainMenu.auth_menu
+            )
+            self.clear_data(context)
+            return ConversationHandler.END
 
         try:
             if action not in ("register", "login"):
@@ -87,6 +100,7 @@ class AuthHandler:
                     else:
                         user = await auth_service.login(username, password, tel_id)
 
+            self.limiter.reset(limit_key)
             context.user_data["is_logged_in"] = True
             context.user_data["user_id"] = user.id
 
@@ -102,6 +116,8 @@ class AuthHandler:
             )
 
         except ValueError as error:
+            if action == "login":
+                self.limiter.add_fail(limit_key)
             await update.effective_message.reply_text(
                 str(error),
                 reply_markup=MainMenu.auth_menu

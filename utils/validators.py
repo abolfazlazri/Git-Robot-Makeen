@@ -1,5 +1,6 @@
 
 import re
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 
@@ -17,6 +18,9 @@ class Validators:
         for index in range(10):
             value = value.replace(persian_digits[index], str(index))
             value = value.replace(arabic_digits[index], str(index))
+
+        # جداکننده‌های فارسی هزارگان و اعشار
+        value = value.replace("٬", ",").replace("،", ",").replace("٫", ".")
 
         return value
 
@@ -52,6 +56,17 @@ class Validators:
         if not value.isdecimal() or int(value) > max_amount:
             return None
         return int(value)
+
+    @staticmethod
+    def parse_date(value):
+        """تاریخ میلادی مثل 2026-12-19 یا 2026/12/19؛ اگر نامعتبر باشد None."""
+
+        value = Validators.convert_persian_digits(value).strip().replace("/", "-")
+
+        try:
+            return datetime.strptime(value, "%Y-%m-%d").date()
+        except ValueError:
+            return None
 
     @staticmethod
     def validate_username(value):

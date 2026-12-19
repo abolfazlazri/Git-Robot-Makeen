@@ -78,7 +78,6 @@ class TransactionHandler:
             )
             return self.CATEGORY
         context.user_data["transaction_category"] = update.message.text
-        # TODO: ذخیره توضیحات (ستون description در مدل Transaction لازم است).
         await update.message.reply_text(
             "توضیحات را بنویس یا برای رد کردن - بفرست:",
             reply_markup=MainMenu.cancel_menu,
@@ -91,6 +90,10 @@ class TransactionHandler:
         category = context.user_data.get("transaction_category")
         text = update.message.text.strip()
         description = "" if text == "-" else text
+
+        if description and not Validators.validate_text(description):
+            await update.message.reply_text("توضیحات حداکثر ۲۵۰ کاراکتر باشد؛ دوباره بنویس:")
+            return self.DESCRIPTION
 
         telegram_id = str(update.effective_user.id)
 
@@ -110,11 +113,11 @@ class TransactionHandler:
                     account_service = AccountService(session)
                     if kind == "income":
                         await account_service.deposit(
-                            user, amount, category, is_shared=False
+                            user, amount, category, is_shared=False, description=description
                         )
                     else:
                         await account_service.withdraw(
-                            user, amount, category, is_shared=False
+                            user, amount, category, is_shared=False, description=description
                         )
 
             kind_name = "درآمد" if kind == "income" else "هزینه"

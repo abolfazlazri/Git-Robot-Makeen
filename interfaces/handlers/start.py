@@ -13,7 +13,7 @@ class StartHandler:
         if await require_login(update):
             await update.message.reply_text(
 '''سلام!
-به ربات مدریت مالی خوش آمدی.''',
+به ربات مدیریت مالی خوش آمدی.''',
                 reply_markup=main_keyboard(update.effective_user.id),
             )
 

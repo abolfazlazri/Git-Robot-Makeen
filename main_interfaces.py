@@ -1,7 +1,9 @@
 
+import logging
 import os
 from dotenv import load_dotenv
 from telegram.ext import Application
+from interfaces.error_handler import handle_error
 from interfaces.handlers import HandlerRegistry
 from main_models import create_tables
 
@@ -25,6 +27,7 @@ class FinanceBot:
         token = self.load_token()
         self.application = Application.builder().token(token).post_init(create_tables).build()
         self.handler_registry.register(self.application)
+        self.application.add_error_handler(handle_error)
         return self.application
 
     def run(self):
@@ -34,4 +37,8 @@ class FinanceBot:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
+    # توکن در URL درخواست‌های httpx دیده می‌شود؛ لاگ آن را خاموش نگه می‌داریم.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     FinanceBot().run()

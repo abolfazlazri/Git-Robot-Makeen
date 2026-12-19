@@ -9,14 +9,17 @@ class TransactionCoordinator:
         self.split_service = SplitService(session)
 
 
-    async def creat_transaction(
+    async def create_transaction(
             self,
             user: "User",
-            amount: float,
+            amount: int,
             category: str,
             is_shared: bool,
-            participant_shares: dict[str, float] = None,
+            participant_shares: dict[str, int] = None,
             ):
+
+        if is_shared:
+            self.split_service.validate_shares(amount, participant_shares)
 
         transaction = await self.account_service.withdraw(
             user,
@@ -29,7 +32,6 @@ class TransactionCoordinator:
             shared = await self.split_service.create_split(transaction)
 
             await self.split_service.calculate_shared(user, shared, participant_shares)
-            # TODO: ارسال پیام اطلاع‌رسانی به بدهکارها.
 
         return transaction
 
@@ -38,9 +40,10 @@ class TransactionCoordinator:
             self,
             user: "User",
             transaction: "Transaction",
-            participant_shares: dict[str, float]
+            participant_shares: dict[str, int]
             ):
 
+        self.split_service.validate_shares(transaction.amount, participant_shares)
         shared = await self.split_service.create_split(transaction)
         await self.split_service.calculate_shared(user, shared, participant_shares)
         transaction.is_shared = True
