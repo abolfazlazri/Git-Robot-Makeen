@@ -17,7 +17,10 @@ class SharedTransactionRepository(BaseRepository, ISharedTransactionRepository):
 
     async def get_all(self) -> list[SharedTransaction]:
         stmt = select(SharedTransaction)
-        return list((await self.session.scalars(stmt)).all())
+        
+        result = await self.session.scalars(stmt)
+
+        return list(result.all())
 
     async def delete(self, share_id: int) -> bool:
         shared_transaction = await self.get_by_id(share_id)
