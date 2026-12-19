@@ -1,6 +1,7 @@
 from telegram import Update
 from telegram.ext import CommandHandler, MessageHandler, ContextTypes, filters
 from interfaces.keyboards.main_menu import MainMenu
+from interfaces.handlers.admin import AdminHandler
 
 
 class StartHandler:
@@ -8,8 +9,13 @@ class StartHandler:
 
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if context.user_data.get("is_logged_in"):
+            keyboard = (
+                MainMenu.admin_main_menu
+                if AdminHandler.is_admin(update.effective_user.id)
+                else MainMenu.main_menu
+            )
             await update.message.reply_text(
-                "سلام! به ربات مدیریت مالی خوش آمدی.", reply_markup=MainMenu.main_menu
+                "سلام! به ربات مدیریت مالی خوش آمدی.", reply_markup=keyboard
             )
         else:
             await update.message.reply_text(

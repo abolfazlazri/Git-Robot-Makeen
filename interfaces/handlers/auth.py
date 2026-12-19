@@ -4,6 +4,9 @@ from telegram.ext import (
 )
 from interfaces.keyboards.main_menu import MainMenu
 from utils.validators import Validators
+from utils.database import SessionLocal
+from services.auth_service import AuthService
+from interfaces.handlers.admin import AdminHandler
 
 
 class AuthHandler:
@@ -50,36 +53,39 @@ class AuthHandler:
             )
             return self.PASSWORD
 
-        telegram_id = update.effective_user.id
+        telegram_user = update.effective_user
         username = context.user_data.get("auth_username")
         action = context.user_data.get("auth_action")
 
-        # TODO: فایل services/auth_service.py را از تیم بگیر.
-        # سرویس مورد انتظار: register_user(...) و login_user(...)
         try:
-            from services.auth_service import register_user, login_user
-            # در این پروژه هر دو تابع سرویس به‌صورت async تعریف می‌شوند.
-            if action == "register":
-                result = await register_user(telegram_id, username, password)
-            elif action == "login":
-                result = await login_user(telegram_id, username, password)
-            else:
-                result = False
+            async with SessionLocal() as session:
+                async with session.begin():
+                    auth_service = AuthService(session)
+                    if action == "register":
+                        user = await auth_service.register(
+                            username=username,
+                            password=password,
+                            tel_id=str(telegram_user.id),
+                            first_name=telegram_user.first_name or "",
+                        )
+                    elif action == "login":
+                        user = await auth_service.login(username, password)
+                    else:
+                        raise ValueError("Invalid authentication action")
 
-            if result:
-                context.user_data["is_logged_in"] = True
-                await update.effective_message.reply_text(
-                    "ورود/ثبت‌نام موفق بود.", reply_markup=MainMenu.main_menu
-                )
-            else:
-                await update.effective_message.reply_text(
-                    "اطلاعات صحیح نیست یا عملیات انجام نشد.",
-                    reply_markup=MainMenu.auth_menu,
-                )
-        except ImportError:
+            context.user_data["is_logged_in"] = True
+            context.user_data["user_id"] = user.id
+            keyboard = (
+                MainMenu.admin_main_menu
+                if AdminHandler.is_admin(telegram_user.id)
+                else MainMenu.main_menu
+            )
             await update.effective_message.reply_text(
-                "سرویس احراز هویت پیدا نشد. TODO: فایل services/auth_service.py را از تیم بگیر.",
-                reply_markup=MainMenu.auth_menu,
+                "ورود/ثبت‌نام موفق بود.", reply_markup=keyboard
+            )
+        except ValueError as error:
+            await update.effective_message.reply_text(
+                str(error), reply_markup=MainMenu.auth_menu
             )
         except Exception as error:
             print("Auth service error:", error)
