@@ -1,7 +1,9 @@
+
 import os
 from dotenv import load_dotenv
 from telegram.ext import Application
 from interfaces.handlers import HandlerRegistry
+from main_models import create_tables
 
 
 class FinanceBot:
@@ -21,13 +23,13 @@ class FinanceBot:
 
     def build(self):
         token = self.load_token()
-        self.application = Application.builder().token(token).build()
+        self.application = Application.builder().token(token).post_init(create_tables).build()
         self.handler_registry.register(self.application)
         return self.application
 
     def run(self):
         application = self.build()
-        print("Finance Bot is running...")
+        print("running bot...")
         application.run_polling()
 
 

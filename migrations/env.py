@@ -1,37 +1,28 @@
 
-import os
 import asyncio
-
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from dotenv import load_dotenv
-
+from config.settings import DATABASE_URL
 from models.base import Base
 
-# Import all models
+# Import all models so Alembic can detect their tables
 from models.user import User
 from models.transaction import Transaction
 from models.shared_transaction import SharedTransaction
 from models.shared_transaction_item import SharedTransactionItem
 
 
-# Load environment variables
-load_dotenv()
-
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-
-DATABASE_URL = os.getenv("DATABASE_URL")
-
 if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL is not set in .env")
+    raise RuntimeError("DATABASE_URL is not set")
 
 config.set_main_option(
     "sqlalchemy.url",
@@ -41,7 +32,7 @@ config.set_main_option(
 target_metadata = Base.metadata
 
 
-def run_migrations_offline():
+def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
 
     context.configure(
@@ -49,29 +40,29 @@ def run_migrations_offline():
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        compare_type=True
+        compare_type=True,
     )
 
     with context.begin_transaction():
         context.run_migrations()
 
 
-def do_run_migrations(connection):
+def do_run_migrations(connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
-        compare_type=True
+        compare_type=True,
     )
 
     with context.begin_transaction():
         context.run_migrations()
 
 
-async def run_async_migrations():
+async def run_async_migrations() -> None:
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section),
         prefix="sqlalchemy.",
-        poolclass=pool.NullPool
+        poolclass=pool.NullPool,
     )
 
     async with connectable.connect() as connection:
@@ -80,7 +71,7 @@ async def run_async_migrations():
     await connectable.dispose()
 
 
-def run_migrations_online():
+def run_migrations_online() -> None:
     asyncio.run(run_async_migrations())
 
 

@@ -1,19 +1,23 @@
 from datetime import datetime
-from models.sharedـtransaction import SharedTransaction
-from models.sharedـtransaction_item import SharedTransactionItem
-from repositories.shared_transaction_repository import SharedTransactionRepository
-from repositories.shared_transaction_item_repository import ExpenseShareRepository
+from models.shared_transaction import SharedTransaction
+from models.shared_transaction_item import SharedTransactionItem
+from repositories.implementations.shared_transaction_repository import SharedTransactionRepository
+from repositories.implementations.shared_transaction_item_repository import SharedTransactionItemRepository
+from repositories.implementations.user_repository import UserRepository
+from enums.shared_transaction_status import SharedTransactionStatus
+from enums.deposit_transaction_category import DepositCategory
+from services.account_service import AccountService
 
 
 class SplitService:
 
-
-    # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.shared_transaction_repository = SharedTransactionRepository(session)
-        self.shared_transaction_item_repository = ExpenseShareRepository(session)
+        self.shared_transaction_item_repository = SharedTransactionItemRepository(session)
+        self.user_repository = UserRepository(session)
+        self.account_service = AccountService(session)
 
-    def creat_split(
+    async def create_split(
             self,
             transaction: "Transaction",
             ):
@@ -23,49 +27,93 @@ class SplitService:
             created_at = datetime.now(),
         )
 
-        self.shared_transaction_repository.add(shared_transaction)
+        await self.shared_transaction_repository.add(shared_transaction)
         return shared_transaction
 
 
-    def calculate_shared(
+    async def calculate_shared(
             self,
             user: "User",
-            transaction: "Transaction",
-            participant: list["User"],
+            transaction: "SharedTransaction",
+            participant_shares: dict[str, float],
             ):
 
-        shared_amount = transaction.amount / (len(participant) + 1)
+        if not participant_shares:
+            raise ValueError("حداقل یک نفر را وارد کن.")
 
-        # TODO: enum
-        shared_item = SharedTransactionItem(
-            transaction_id = transaction.id,
-            user_id = user.id,
-            amount = shared_amount,
-            status = "paid"
-        )
-        self.shared_transaction_item_repository.add(shared_item)
+        for username, amount in participant_shares.items():
 
-        # TODO: enum
-        for user in participant:
+            get_user = await self.user_repository.get_by_username(username)
+
+            if get_user is None:
+                raise ValueError(f"کاربر {username} پیدا نشد.")
+
+
+            if get_user.id == user.id:
+                status = SharedTransactionStatus.PAID.value
+            else:
+                status = SharedTransactionStatus.PENDING.value
+
             shared_item = SharedTransactionItem(
-                transaction_id = transaction.id,
-                user_id = user.id,
-                amount = shared_amount,
-                status = "pending"
+                shared_transaction_id = transaction.id,
+                user_id = get_user.id,
+                amount = amount,
+                status = status
             )
-            self.shared_transaction_item_repository.add(shared_item)
+            await self.shared_transaction_item_repository.add(shared_item)
 
-    def settle_debt(
+    async def get_original(self, item: "SharedTransactionItem"):
+        """تراکنش اصلی که این سهم از آن ساخته شده است."""
+
+        shared = await self.shared_transaction_repository.get_by_id(item.shared_transaction_id)
+        return await self.account_service.transaction_repository.get_by_id(shared.transaction_id)
+
+    async def get_debts(self, user: "User"):
+        """بدهی‌های پرداخت‌نشده کاربر: (سهم، طلبکار، تراکنش)."""
+
+        items = await self.shared_transaction_item_repository.get_by_user_and_status(
+            user.id, SharedTransactionStatus.PENDING.value)
+        result = []
+        for item in items:
+            original = await self.get_original(item)
+            creditor = await self.user_repository.get_by_id(original.user_id)
+            result.append((item, creditor, original))
+        return result
+
+    async def get_receivables(self, user: "User"):
+        """طلب‌های پرداخت‌نشده کاربر: (سهم، بدهکار، تراکنش)."""
+
+        items = await self.shared_transaction_item_repository.get_by_creditor_and_status(
+            user.id, SharedTransactionStatus.PENDING.value)
+        result = []
+        for item in items:
+            debtor = await self.user_repository.get_by_id(item.user_id)
+            result.append((item, debtor, await self.get_original(item)))
+        return result
+
+    async def settle_debt(
             self,
             user: "User",
-            target: "User",
-            transaction: "SharedTransactionItem"
+            item_id: int,
             ):
 
-        # TODO: repository
-        self.account_sevice.withdraw(user, transaction.amount, is_shared = True)
-        # TODO: enum
-        self.account_sevice.deposit(target, transaction.amount, category = "cart to cart")
+        item = await self.shared_transaction_item_repository.get_by_id(item_id)
 
-        # TODO: enum
-        transaction.status = "paid"
+        if item is None or item.user_id != user.id:
+            raise ValueError("این بدهی پیدا نشد.")
+
+        if item.status == SharedTransactionStatus.PAID.value:
+            raise ValueError("این بدهی قبلاً پرداخت شده است.")
+
+        original = await self.get_original(item)
+        creditor = await self.user_repository.get_by_id(original.user_id)
+
+        await self.account_service.withdraw(
+            user, item.amount, original.category_name, is_shared=True)
+        await self.account_service.deposit(
+            creditor, item.amount, category=DepositCategory.PORTION.value, is_shared=True)
+
+        item.status = SharedTransactionStatus.PAID.value
+        await self.shared_transaction_item_repository.update(item)
+        # TODO: ارسال پیام اطلاع‌رسانی به طلبکار.
+        return item

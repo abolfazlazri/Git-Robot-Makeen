@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-برنچ های خودتون رو با این برنچ مرج کنید
-=======
 # Git-Robot-Makeen
->>>>>>> repositories
+
+نصب: `pip install -r requirements.txt`
+اجرا: `python main_interfaces.py`

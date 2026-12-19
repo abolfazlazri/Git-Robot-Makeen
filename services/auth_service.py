@@ -1,40 +1,35 @@
 from models.user import User
 from repositories.implementations.user_repository import UserRepository
+from utils.passwords import PREFIX, hash_password, verify_password
 
 
 class AuthService:
 
-
-    # TODO: Retrieve the session from the database
     def __init__(self, session):
         self.user_repository = UserRepository(session)
 
-    def authenticate(
-            self,
-            username: str,
-            password: str,
-            tel_id: str,
-            first_name: str,
-            balance: float = 0
-            ):
+    async def register(self, username: str, password: str, tel_id: str, first_name: str) -> User:
+        if await self.user_repository.get_by_username(username):
+            raise ValueError("این نام کاربری قبلاً ثبت شده است.")
 
-        user = self.user_repository.get_by_username(username)
+        await self.user_repository.unlink_tel_id(tel_id)
+        user = User(
+            username=username,
+            password=hash_password(password),
+            balance=0,
+            tel_id=tel_id,
+            first_name=first_name,
+        )
+        return await self.user_repository.add(user)
 
-        if user:
-            if user.password == password:
-                return user
+    async def login(self, username: str, password: str, tel_id: str) -> User:
+        user = await self.user_repository.get_by_username(username)
+        if user is None or not verify_password(password, user.password):
+            raise ValueError("نام کاربری یا رمز عبور اشتباه است.")
 
-            else:
-                return "invalid password"
+        if not user.password.startswith(PREFIX):
+            user.password = hash_password(password)
 
-        else:
-            new_user = User(
-                username,
-                password,
-                balance,
-                tel_id,
-                first_name
-            )
-            self.user_repository.add(new_user)
-
-            return new_user
+        await self.user_repository.unlink_tel_id(tel_id)
+        user.tel_id = tel_id
+        return user
