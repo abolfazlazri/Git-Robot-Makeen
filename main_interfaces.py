@@ -29,7 +29,7 @@ class FinanceBot:
 
     def run(self):
         application = self.build()
-        print("Finance Bot is running...")
+        print("running bot...")
         application.run_polling()
 
 
