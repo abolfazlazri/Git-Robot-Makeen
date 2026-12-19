@@ -12,7 +12,8 @@ class StartHandler:
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update):
             await update.message.reply_text(
-                "سلام! به ربات مدیریت مالی خوش آمدی.",
+'''سلام!
+به ربات مدریت مالی خوش آمدی.''',
                 reply_markup=main_keyboard(update.effective_user.id),
             )
 
