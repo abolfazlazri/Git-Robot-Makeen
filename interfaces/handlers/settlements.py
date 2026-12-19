@@ -2,6 +2,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMa
 from telegram.ext import CallbackQueryHandler, ContextTypes, MessageHandler, filters
 
 from interfaces.keyboards.main_menu import MainMenu
+from interfaces.notifier import Notifier
 from interfaces.session import require_login
 from repositories.implementations.user_repository import UserRepository
 from services.split_service import SplitService
@@ -40,7 +41,8 @@ class SettlementHandler:
                 f"بدهی به {creditor.username}: {item.amount:,} تومان\n"
                 f"{original.category_name} | {original.created_at:%Y-%m-%d}",
                 reply_markup=InlineKeyboardMarkup([[
-                    InlineKeyboardButton("پرداخت", callback_data=f"pay:{item.id}")
+                    InlineKeyboardButton("پرداخت", callback_data=f"pay:{item.id}"),
+                    InlineKeyboardButton("رد", callback_data=f"reject:{item.id}"),
                 ]]),
             )
 
@@ -70,13 +72,44 @@ class SettlementHandler:
                 user = await UserRepository(session).get_by_tel_id(str(query.from_user.id))
                 if user is None:
                     raise ValueError("ابتدا وارد حساب شو.")
-                item = await SplitService(session).settle_debt(user, item_id)
+                split_service = SplitService(session)
+                item = await split_service.settle_debt(user, item_id)
+                original = await split_service.get_original(item)
+                creditor = await UserRepository(session).get_by_id(original.user_id)
         except ValueError as error:
             await query.message.reply_text(str(error))
             return
 
         await query.edit_message_text(
             f"پرداخت شد: {item.amount:,} تومان\nموجودی: {user.balance:,} تومان"
+        )
+        await Notifier.send(
+            context.bot, creditor.tel_id,
+            f"{user.username} سهم {item.amount:,} تومانی «{original.category_name}» را پرداخت کرد.",
+        )
+
+    async def reject(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        query = update.callback_query
+        await query.answer()
+        item_id = int(query.data.split(":")[1])
+
+        try:
+            async with SessionLocal() as session, session.begin():
+                user = await UserRepository(session).get_by_tel_id(str(query.from_user.id))
+                if user is None:
+                    raise ValueError("ابتدا وارد حساب شو.")
+                split_service = SplitService(session)
+                item = await split_service.reject_debt(user, item_id)
+                original = await split_service.get_original(item)
+                creditor = await UserRepository(session).get_by_id(original.user_id)
+        except ValueError as error:
+            await query.message.reply_text(str(error))
+            return
+
+        await query.edit_message_text(f"این بدهی را رد کردی: {item.amount:,} تومان")
+        await Notifier.send(
+            context.bot, creditor.tel_id,
+            f"{user.username} سهم {item.amount:,} تومانی «{original.category_name}» را رد کرد.",
         )
 
     def get_handlers(self):
@@ -85,4 +118,5 @@ class SettlementHandler:
             MessageHandler(filters.Text([self.BTN_PAY]), self.debts),
             MessageHandler(filters.Text([self.BTN_PENDING]), self.receivables),
             CallbackQueryHandler(self.pay, pattern=r"^pay:\d+$"),
+            CallbackQueryHandler(self.reject, pattern=r"^reject:\d+$"),
         ]

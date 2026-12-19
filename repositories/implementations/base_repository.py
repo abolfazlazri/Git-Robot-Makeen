@@ -16,5 +16,8 @@ class BaseRepository(IRepository):
         stmt = select(self.model).where(self.model.id == obj_id)
         return await self.session.scalar(stmt)
 
+    async def get_all(self):
+        return list((await self.session.scalars(select(self.model))).all())
+
     async def update(self, obj, **kwargs):
         return await self.session.merge(obj)

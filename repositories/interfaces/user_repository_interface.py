@@ -1,3 +1,4 @@
+from __future__ import annotations
 from repositories.interfaces.irepository import IRepository
 from abc import abstractmethod
 from typing import TYPE_CHECKING
