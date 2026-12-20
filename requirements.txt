@@ -3,10 +3,4 @@ python-dotenv==1.2.4
 SQLAlchemy==2.1.10
 asyncpg==0.32.0
 greenlet==3.5.6
-<<<<<<< HEAD
-=======
-python-dotenv==1.2.4
-python-telegram-bot==22.8
-SQLAlchemy==2.1.10
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 tzdata==2026.6

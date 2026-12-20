@@ -3,12 +3,7 @@ from telegram.ext import ContextTypes, ConversationHandler, MessageHandler, Comm
 
 from interfaces.keyboards.groups import GroupMenu
 from interfaces.keyboards.main_menu import MainMenu
-<<<<<<< HEAD
 from interfaces.keyboards.transactions import TransactionMenu
-=======
-from interfaces.keyboards.transaction_menu import TransactionMenu
-from interfaces.notifier import Notifier
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 from interfaces.session import require_login
 from repositories.implementations.user_repository import UserRepository
 from services.split_service import SplitService
@@ -86,27 +81,9 @@ class SharedExpenseHandler:
             reply_markup=MainMenu.cancel_menu)
         return self.SHARES
 
-<<<<<<< HEAD
-=======
-    @staticmethod
-    def parse_shares(text):
-        shares = {}
-        for line in text.strip().splitlines():
-            parts = line.split()
-            if len(parts) != 2:
-                raise ValueError("هر خط باید به شکل «نام‌کاربری مبلغ» باشد.")
-            username, amount = parts[0].lower(), Validators.parse_amount(parts[1])
-            if amount is None or username in shares:
-                raise ValueError(f"مبلغ نامعتبر یا نام تکراری: {username}")
-            shares[username] = amount
-        return shares
-
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
     async def get_shares(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         total = context.user_data["shared_amount"]
         category = context.user_data["shared_category"]
-
-        notifications = []  # (tel_id بدهکار، سهم او) برای اطلاع‌رسانی بعد از ثبت
 
         try:
             shares = self.parse_shares(update.message.text)
@@ -119,48 +96,11 @@ class SharedExpenseHandler:
                 debtors, own_share = await SplitService(session).create_shared_expense(
                     user, total, category, shares)
 
-<<<<<<< HEAD
-=======
-                others = {name: amount for name, amount in shares.items()
-                          if name != user.username.lower()}
-                own_share = total - sum(others.values())
-                if not others:
-                    raise ValueError("حداقل یک نفر غیر از خودت را وارد کن.")
-                if own_share < 0:
-                    raise ValueError("جمع سهم‌ها از مبلغ کل بیشتر است.")
-                if user.username.lower() in shares and shares[user.username.lower()] != own_share:
-                    raise ValueError("جمع سهم‌ها با مبلغ کل برابر نیست.")
-                if own_share:
-                    others[user.username.lower()] = own_share
-
-                await TransactionCoordinator(session).create_transaction(
-                    user, total, category, True, others)
-
-                for name, amount in others.items():
-                    debtor = await UserRepository(session).get_by_username(name)
-                    if debtor.id != user.id:
-                        notifications.append((debtor.tel_id, amount))
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         except ValueError as error:
             await update.message.reply_text(f"{error}\nدوباره بنویس یا لغو را بزن.")
             return self.SHARES
 
-<<<<<<< HEAD
         self.clear_data(context)
-=======
-        context.user_data.pop("shared_amount", None)
-        context.user_data.pop("shared_category", None)
-
-        # بعد از ثبت موفق، به بدهکارها خبر می‌دهیم.
-        for tel_id, amount in notifications:
-            await Notifier.send(
-                context.bot, tel_id,
-                f"{user.username} یک هزینه مشترک ({category}) ثبت کرد.\n"
-                f"سهم تو: {amount:,} تومان\n"
-                "برای پرداخت یا رد کردن، از «🤝 تسویه حساب» استفاده کن.",
-            )
-
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         await update.message.reply_text(
             "هزینه‌ی مشترک ثبت شد.\n"
             f"مبلغ کل: {Formatters.money(total)}\n"
