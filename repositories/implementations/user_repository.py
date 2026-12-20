@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from models.user import User
 from repositories.interfaces.user_repository_interface import IUserRepository
 from repositories.implementations.base_repository import BaseRepository
@@ -21,3 +21,14 @@ class UserRepository(BaseRepository, IUserRepository):
     async def get_by_username(self, username: str) -> User | None:
         stmt = select(User).where(User.username == username)
         return await self.session.scalar(stmt)
+
+    async def get_all(self, limit: int) -> list[User]:
+        stmt = select(User).order_by(User.id.desc()).limit(limit)
+        result = await self.session.scalars(stmt)
+        return list(result.all())
+
+    async def count(self) -> int:
+        return await self.session.scalar(select(func.count(User.id))) or 0
+
+    async def get_total_balance(self) -> int:
+        return int(await self.session.scalar(select(func.sum(User.balance))) or 0)

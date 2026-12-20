@@ -65,3 +65,6 @@ class TransactionRepository(BaseRepository, ITransactionRepository):
         await self.session.delete(transaction)
         await self.session.flush()
         return True
+
+    async def count_all(self) -> int:
+        return await self.session.scalar(select(func.count(Transaction.id))) or 0
