@@ -1,17 +1,33 @@
 from telegram import Update
+<<<<<<< HEAD
 from telegram.ext import ContextTypes, ConversationHandler, MessageHandler, CommandHandler, filters
 
 from interfaces.keyboards.main_menu import MainMenu
 from interfaces.keyboards.groups import GroupMenu
+=======
+from telegram.ext import (
+    ContextTypes, ConversationHandler, MessageHandler, CommandHandler, filters,
+)
+
+from interfaces.keyboards.main_menu import MainMenu
+from interfaces.keyboards.group_menu import GroupMenu
+from interfaces.notifier import Notifier
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 from interfaces.session import require_login
 from repositories.implementations.user_repository import UserRepository
 from services.group_service import GroupService
 from utils.database import SessionLocal
+<<<<<<< HEAD
 from utils.message import Message
+=======
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 
 
 class GroupHandler:
     """منوی گروه‌ها: ساخت گروه، افزودن عضو و فهرست گروه‌ها."""
+
+    NEW_NAME = 0
+    GROUP_NAME, MEMBER_USERNAME = range(2)
 
     NEW_NAME = 0
     GROUP_NAME, MEMBER_USERNAME = range(2)
@@ -42,9 +58,41 @@ class GroupHandler:
             await update.message.reply_text(f"{error}\nدوباره بنویس یا لغو را بزن.")
             return self.NEW_NAME
 
+<<<<<<< HEAD
         await update.message.reply_text(
             f"گروه «{group.name}» ساخته شد.\nبا «افزودن عضو» می‌توانی بقیه را اضافه کنی.",
             reply_markup=GroupMenu.menu)
+=======
+    # ---------- ساخت گروه ----------
+
+    async def new_group_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if await require_login(update) is None:
+            return ConversationHandler.END
+        await update.message.reply_text(
+            "نام گروه را بنویس:", reply_markup=MainMenu.cancel_menu
+        )
+        return self.NEW_NAME
+
+    async def get_new_name(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        try:
+            async with SessionLocal() as session, session.begin():
+                user = await UserRepository(session).get_by_tel_id(
+                    str(update.effective_user.id))
+                if user is None:
+                    await update.message.reply_text(
+                        "ابتدا وارد حساب شو.", reply_markup=MainMenu.auth_menu)
+                    return ConversationHandler.END
+                group = await GroupService(session).create_group(user, update.message.text)
+        except ValueError as error:
+            await update.message.reply_text(f"{error}\nدوباره بنویس یا لغو را بزن.")
+            return self.NEW_NAME
+
+        await update.message.reply_text(
+            f"گروه «{group.name}» ساخته شد.\n"
+            "با «افزودن عضو» می‌توانی بقیه را اضافه کنی.",
+            reply_markup=GroupMenu.menu,
+        )
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         return ConversationHandler.END
 
     # ---------- افزودن عضو ----------
@@ -52,7 +100,13 @@ class GroupHandler:
     async def add_member_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update) is None:
             return ConversationHandler.END
+<<<<<<< HEAD
         await update.message.reply_text("نام گروهی که ساخته‌ای را بنویس:", reply_markup=MainMenu.cancel_menu)
+=======
+        await update.message.reply_text(
+            "نام گروهی که ساخته‌ای را بنویس:", reply_markup=MainMenu.cancel_menu
+        )
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         return self.GROUP_NAME
 
     async def get_group_name(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -65,19 +119,40 @@ class GroupHandler:
 
         try:
             async with SessionLocal() as session, session.begin():
+<<<<<<< HEAD
                 user = await UserRepository(session).get_by_tel_id(str(update.effective_user.id))
                 if user is None:
                     await update.message.reply_text(Message.LOGIN_REQUIRED, reply_markup=MainMenu.auth_menu)
                     return ConversationHandler.END
                 new_member = await GroupService(session).add_member(user, group_name, update.message.text)
 
+=======
+                user = await UserRepository(session).get_by_tel_id(
+                    str(update.effective_user.id))
+                if user is None:
+                    await update.message.reply_text(
+                        "ابتدا وارد حساب شو.", reply_markup=MainMenu.auth_menu)
+                    return ConversationHandler.END
+                new_member = await GroupService(session).add_member(
+                    user, group_name, update.message.text)
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         except ValueError as error:
             await update.message.reply_text(f"{error}\nدوباره بنویس یا لغو را بزن.")
             return self.MEMBER_USERNAME
 
         context.user_data.pop("group_name", None)
         await update.message.reply_text(
+<<<<<<< HEAD
             f"{new_member.username} به گروه «{group_name}» اضافه شد.", reply_markup=GroupMenu.menu)
+=======
+            f"{new_member.username} به گروه «{group_name}» اضافه شد.",
+            reply_markup=GroupMenu.menu,
+        )
+        await Notifier.send(
+            context.bot, new_member.tel_id,
+            f"{user.username} تو را به گروه «{group_name}» اضافه کرد.",
+        )
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         return ConversationHandler.END
 
     # ---------- گروه‌های من ----------
@@ -99,7 +174,11 @@ class GroupHandler:
 
     async def cancel(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data.pop("group_name", None)
+<<<<<<< HEAD
         await update.message.reply_text(Message.CANCELED, reply_markup=GroupMenu.menu)
+=======
+        await update.message.reply_text("لغو شد.", reply_markup=GroupMenu.menu)
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         return ConversationHandler.END
 
     def get_handlers(self):
@@ -108,14 +187,25 @@ class GroupHandler:
             CommandHandler("cancel", self.cancel),
             MessageHandler(filters.Text([MainMenu.BTN_CANCEL]), self.cancel),
         ]
+<<<<<<< HEAD
 
         new_group = ConversationHandler(
             entry_points=[MessageHandler(filters.Text([GroupMenu.BTN_NEW_GROUP]), self.new_group_start)],
+=======
+        new_group = ConversationHandler(
+            entry_points=[MessageHandler(
+                filters.Text([GroupMenu.BTN_NEW_GROUP]), self.new_group_start)],
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
             states={self.NEW_NAME: [MessageHandler(normal_text, self.get_new_name)]},
             fallbacks=fallbacks,
         )
         add_member = ConversationHandler(
+<<<<<<< HEAD
             entry_points=[MessageHandler(filters.Text([GroupMenu.BTN_ADD_MEMBER]), self.add_member_start)],
+=======
+            entry_points=[MessageHandler(
+                filters.Text([GroupMenu.BTN_ADD_MEMBER]), self.add_member_start)],
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
             states={
                 self.GROUP_NAME: [MessageHandler(normal_text, self.get_group_name)],
                 self.MEMBER_USERNAME: [MessageHandler(normal_text, self.get_member_username)],

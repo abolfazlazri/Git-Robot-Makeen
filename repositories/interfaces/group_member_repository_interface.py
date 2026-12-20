@@ -1,4 +1,8 @@
 from __future__ import annotations
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 from repositories.interfaces.irepository import IRepository
 from abc import abstractmethod
 from typing import TYPE_CHECKING

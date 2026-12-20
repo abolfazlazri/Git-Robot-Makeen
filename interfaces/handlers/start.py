@@ -13,7 +13,14 @@ class StartHandler:
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update):
             await update.message.reply_text(
+<<<<<<< HEAD
                 "سلام! به ربات مدیریت مالی خوش آمدی.", reply_markup=MainMenu.main_menu)
+=======
+'''سلام!
+به ربات مدیریت مالی خوش آمدی.''',
+                reply_markup=main_keyboard(update.effective_user.id),
+            )
+>>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 
     async def show_main_menu(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update):
