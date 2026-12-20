@@ -1,4 +1,16 @@
-# Git-Robot-Makeen
+# ربات مدیریت مالی
 
-نصب: `pip install -r requirements.txt`
-اجرا: `python main_interfaces.py`
+## نصب و اجرا
+1. `pip install -r requirements.txt`
+2. فایل `.env.example` را به `.env` کپی کن و `BOT_TOKEN` و `DATABASE_URL` را پر کن.
+3. `python main.py`
+
+جدول‌ها هنگام اجرا به‌طور خودکار ساخته می‌شوند.
+
+## ساختار پروژه
+- `main.py` — راه‌اندازی ربات (کلاس `FinanceBot`)
+- `interfaces/handlers` — هندلرهای تلگرام (هر بخش یک کلاس)
+- `interfaces/keyboards` — صفحه‌کلیدها
+- `services` — منطق برنامه
+- `repositories` — دسترسی به دیتابیس (`interfaces` + `implementations`)
+- `models`, `enums`, `config`, `utils`

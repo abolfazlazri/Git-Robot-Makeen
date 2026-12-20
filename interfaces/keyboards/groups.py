@@ -3,7 +3,7 @@ from interfaces.keyboards.main_menu import MainMenu
 
 
 class GroupMenu:
-    """صفحه‌کلید مربوط به مدیریت گروه‌های مالی."""
+    """صفحه‌کلید مدیریت گروه‌های مالی."""
 
     BTN_NEW_GROUP = "➕ ساخت گروه"
     BTN_ADD_MEMBER = "👤 افزودن عضو"

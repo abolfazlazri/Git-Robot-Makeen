@@ -1,4 +1,4 @@
-
+from __future__ import annotations
 from repositories.interfaces.irepository import IRepository
 from abc import abstractmethod
 from datetime import datetime
@@ -19,6 +19,11 @@ class ITransactionRepository(IRepository):
 
     @abstractmethod
     async def get_by_date_range(self, user_id: int, start_date: datetime, end_date: datetime) -> list[Transaction]:
+        pass
+
+    @abstractmethod
+    async def get_category_totals(self, user_id: int, start_date: datetime, end_date: datetime) -> list[tuple]:
+        """(نام دسته، نوع تراکنش، مجموع مبلغ، تعداد) برای هر دسته در بازه‌ی زمانی."""
         pass
 
     @abstractmethod

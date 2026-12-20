@@ -1,3 +1,4 @@
+from __future__ import annotations
 from repositories.interfaces.irepository import IRepository
 from abc import abstractmethod
 from typing import TYPE_CHECKING
@@ -10,6 +11,10 @@ class IUserRepository(IRepository):
 
     @abstractmethod
     async def get_by_tel_id(self, tel_id: str) -> User | None:
+        pass
+
+    @abstractmethod
+    async def unlink_tel_id(self, tel_id: str) -> None:
         pass
 
     @abstractmethod

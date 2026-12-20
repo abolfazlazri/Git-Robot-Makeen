@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from models.transaction import Transaction
 from repositories.interfaces.transaction_repository_interface import ITransactionRepository
 from repositories.implementations.base_repository import BaseRepository
@@ -30,6 +30,20 @@ class TransactionRepository(BaseRepository, ITransactionRepository):
             Transaction.created_at <= end_date)
         
         result = await self.session.scalars(stmt)
+
+        return list(result.all())
+
+    async def get_category_totals(self, user_id: int, start_date, end_date) -> list[tuple]:
+        stmt = (select(Transaction.category_name,
+                       Transaction.transaction_type,
+                       func.sum(Transaction.amount),
+                       func.count(Transaction.id))
+                .where(Transaction.user_id == user_id,
+                       Transaction.created_at >= start_date,
+                       Transaction.created_at <= end_date)
+                .group_by(Transaction.category_name, Transaction.transaction_type))
+
+        result = await self.session.execute(stmt)
 
         return list(result.all())
 

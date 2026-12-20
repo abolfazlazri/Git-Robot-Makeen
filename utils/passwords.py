@@ -1,25 +1,21 @@
-import base64
 import hashlib
 import hmac
 import os
 
-PREFIX = "scrypt$"
 
+class Passwords:
+    """هش کردن رمز عبور؛ رمز به صورت متن ساده ذخیره نمی‌شود."""
 
-def _derive(password: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32)
+    @staticmethod
+    def _derive(password: str, salt: bytes) -> str:
+        return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100_000).hex()
 
+    @staticmethod
+    def hash(password: str) -> str:
+        salt = os.urandom(16)
+        return f"{salt.hex()}${Passwords._derive(password, salt)}"
 
-def hash_password(password: str) -> str:
-    salt = os.urandom(16)
-    encode = lambda data: base64.b64encode(data).decode()
-    return f"{PREFIX}{encode(salt)}${encode(_derive(password, salt))}"
-
-
-def verify_password(password: str, stored: str) -> bool:
-    if not stored.startswith(PREFIX):
-        # رمزهای قدیمی که به صورت متن ساده ذخیره شده‌اند
-        return hmac.compare_digest(password.encode(), stored.encode())
-    _, salt, key = stored.split("$")
-    return hmac.compare_digest(
-        _derive(password, base64.b64decode(salt)), base64.b64decode(key))
+    @staticmethod
+    def verify(password: str, stored: str) -> bool:
+        salt, key = stored.split("$")
+        return hmac.compare_digest(Passwords._derive(password, bytes.fromhex(salt)), key)
