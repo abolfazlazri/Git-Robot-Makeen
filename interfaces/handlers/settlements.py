@@ -6,28 +6,28 @@ from interfaces.session import require_login
 from repositories.implementations.user_repository import UserRepository
 from services.split_service import SplitService
 from utils.database import SessionLocal
+from utils.formatters import Formatters
+from utils.message import Message
 
 
 class SettlementHandler:
-    """نمایش بدهی‌ها و طلب‌ها و پرداخت سهم دنگ."""
+    """نمایش بدهی‌ها و طلب‌ها و پرداخت یا رد کردن سهم دنگ."""
 
     BTN_PAY = "💳 پرداخت بدهی"
     BTN_PENDING = "⏳ طلب‌های من"
     SETTLEMENT_MENU = ReplyKeyboardMarkup(
-        [[BTN_PAY], [BTN_PENDING], [MainMenu.BTN_BACK]], resize_keyboard=True
-    )
+        [[BTN_PAY], [BTN_PENDING], [MainMenu.BTN_BACK]], resize_keyboard=True)
 
     async def settlement_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update) is None:
             return
-        await update.message.reply_text(
-            "بخش تسویه حساب:", reply_markup=self.SETTLEMENT_MENU
-        )
+        await update.message.reply_text("بخش تسویه حساب:", reply_markup=self.SETTLEMENT_MENU)
 
     async def debts(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         user = await require_login(update)
         if user is None:
             return
+
         async with SessionLocal() as session:
             debts = await SplitService(session).get_debts(user)
 
@@ -37,10 +37,11 @@ class SettlementHandler:
 
         for item, creditor, original in debts:
             await update.message.reply_text(
-                f"بدهی به {creditor.username}: {item.amount:,} تومان\n"
+                f"بدهی به {creditor.username}: {Formatters.money(item.amount)}\n"
                 f"{original.category_name} | {original.created_at:%Y-%m-%d}",
                 reply_markup=InlineKeyboardMarkup([[
-                    InlineKeyboardButton("پرداخت", callback_data=f"pay:{item.id}")
+                    InlineKeyboardButton("پرداخت", callback_data=f"pay:{item.id}"),
+                    InlineKeyboardButton("رد", callback_data=f"reject:{item.id}"),
                 ]]),
             )
 
@@ -48,17 +49,19 @@ class SettlementHandler:
         user = await require_login(update)
         if user is None:
             return
+
         async with SessionLocal() as session:
             receivables = await SplitService(session).get_receivables(user)
 
+        if not receivables:
+            await update.message.reply_text("طلب بازی نداری.")
+            return
+
         lines = [
-            f"{debtor.username}: {item.amount:,} تومان ({original.category_name})"
+            f"{debtor.username}: {Formatters.money(item.amount)} ({original.category_name})"
             for item, debtor, original in receivables
         ]
-        # TODO: یادآوری به بدهکار و تأیید پرداخت‌های خارج از ربات.
-        await update.message.reply_text(
-            "طلب‌های تو:\n" + "\n".join(lines) if lines else "طلب بازی نداری."
-        )
+        await update.message.reply_text("طلب‌های تو:\n" + "\n".join(lines))
 
     async def pay(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         query = update.callback_query
@@ -69,15 +72,33 @@ class SettlementHandler:
             async with SessionLocal() as session, session.begin():
                 user = await UserRepository(session).get_by_tel_id(str(query.from_user.id))
                 if user is None:
-                    raise ValueError("ابتدا وارد حساب شو.")
+                    raise ValueError(Message.LOGIN_REQUIRED)
                 item = await SplitService(session).settle_debt(user, item_id)
+
         except ValueError as error:
             await query.message.reply_text(str(error))
             return
 
         await query.edit_message_text(
-            f"پرداخت شد: {item.amount:,} تومان\nموجودی: {user.balance:,} تومان"
-        )
+            f"پرداخت شد: {Formatters.money(item.amount)}\nموجودی: {Formatters.money(user.balance)}")
+
+    async def reject(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        query = update.callback_query
+        await query.answer()
+        item_id = int(query.data.split(":")[1])
+
+        try:
+            async with SessionLocal() as session, session.begin():
+                user = await UserRepository(session).get_by_tel_id(str(query.from_user.id))
+                if user is None:
+                    raise ValueError(Message.LOGIN_REQUIRED)
+                item = await SplitService(session).reject_debt(user, item_id)
+
+        except ValueError as error:
+            await query.message.reply_text(str(error))
+            return
+
+        await query.edit_message_text(f"این بدهی را رد کردی: {Formatters.money(item.amount)}")
 
     def get_handlers(self):
         return [
@@ -85,4 +106,5 @@ class SettlementHandler:
             MessageHandler(filters.Text([self.BTN_PAY]), self.debts),
             MessageHandler(filters.Text([self.BTN_PENDING]), self.receivables),
             CallbackQueryHandler(self.pay, pattern=r"^pay:\d+$"),
+            CallbackQueryHandler(self.reject, pattern=r"^reject:\d+$"),
         ]

@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class DepositCategory(Enum):
     SALARY = "حقوق"
     GIFT = "هدیه"
