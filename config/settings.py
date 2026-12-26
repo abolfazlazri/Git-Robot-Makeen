@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -13,3 +14,9 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL را در فایل .env تنظیم کن.")
+
+# فونت نمودارها. برای عوض کردن فونت، فایل .ttf خودت را داخل پوشه‌ی fonts بگذار
+# و نامش را در .env بنویس (مثلاً CHART_FONT_PATH=fonts/Vazirmatn.ttf).
+# مسیر نسبی از پوشه‌ی اصلی پروژه حساب می‌شود؛ مسیر کامل هم قبول است.
+BASE_DIR = Path(__file__).resolve().parent.parent
+CHART_FONT_PATH = BASE_DIR / os.getenv("CHART_FONT_PATH", "fonts/font.ttf")
