@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from datetime import datetime, time
 from telegram import Update, ReplyKeyboardMarkup
@@ -7,6 +8,7 @@ from interfaces.keyboards.main_menu import MainMenu
 from interfaces.session import require_login
 from repositories.implementations.user_repository import UserRepository
 from services.account_service import AccountService
+from utils.charts import Charts
 from utils.database import SessionLocal
 from utils.date_utils import DateUtils
 from utils.formatters import Formatters
@@ -119,7 +121,13 @@ class ReportHandler:
                 if user is None:
                     await update.message.reply_text(Message.LOGIN_REQUIRED, reply_markup=MainMenu.auth_menu)
                     return
-                transactions = await AccountService(session).show_all_transactions(user)
+                account_service = AccountService(session)
+                transactions = await account_service.show_all_transactions(user)
+
+                if transactions:
+                    # گزارش همه‌ی تراکنش‌ها (از اولین تراکنش تا الان) برای نمودار
+                    report = await account_service.get_report(
+                        user, transactions[0].created_at, DateUtils.now())
 
             if not transactions:
                 await update.message.reply_text("هنوز تراکنشی ثبت نشده.")
@@ -131,6 +139,24 @@ class ReportHandler:
         except Exception:
             logger.exception("History service error")
             await update.message.reply_text("دریافت تاریخچه با خطا مواجه شد.")
+            return
+
+        await self.send_chart(update, report)
+
+    async def send_chart(self, update: Update, report: dict):
+        """نمودار درصد هر دسته را به صورت تصویر می‌فرستد."""
+
+        try:
+            # ساخت تصویر کمی طول می‌کشد؛ در thread جدا اجرا می‌شود تا ربات برای بقیه معطل نماند.
+            image = await asyncio.to_thread(Charts.category_pie, report)
+
+            if image is not None:
+                await update.message.reply_photo(
+                    image, caption="📊 درصد هر دسته از کل تراکنش‌ها")
+
+        except Exception:
+            logger.exception("Chart error")
+            await update.message.reply_text("ساخت نمودار با خطا مواجه شد.")
 
     def get_handlers(self):
         normal_text = filters.TEXT & ~filters.COMMAND & ~filters.Text([MainMenu.BTN_CANCEL])

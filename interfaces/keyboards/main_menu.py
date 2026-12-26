@@ -10,7 +10,7 @@ class MainMenu:
     BTN_HISTORY = "📜 تاریخچه تراکنش‌ها"
     BTN_GROUPS = "👥 گروه‌های مالی"
     BTN_SETTLEMENT = "🤝 تسویه حساب"
-    BTN_ACCOUNT = "👤 حساب کاربری و موجودی"
+    BTN_ACCOUNT = "👤 موجودی و اطلاعات کاربری"
     BTN_SETTINGS = "⚙️ تنظیمات"
     BTN_REGISTER = "📝 ثبت‌نام"
     BTN_LOGIN = "🔐 ورود"
