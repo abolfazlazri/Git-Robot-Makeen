@@ -2,7 +2,6 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMa
 from telegram.ext import CallbackQueryHandler, ContextTypes, MessageHandler, filters
 
 from interfaces.keyboards.main_menu import MainMenu
-from interfaces.notifier import Notifier
 from interfaces.session import require_login
 from repositories.implementations.user_repository import UserRepository
 from services.split_service import SplitService
@@ -73,32 +72,15 @@ class SettlementHandler:
             async with SessionLocal() as session, session.begin():
                 user = await UserRepository(session).get_by_tel_id(str(query.from_user.id))
                 if user is None:
-<<<<<<< HEAD
                     raise ValueError(Message.LOGIN_REQUIRED)
                 item = await SplitService(session).settle_debt(user, item_id)
 
-=======
-                    raise ValueError("ابتدا وارد حساب شو.")
-                split_service = SplitService(session)
-                item = await split_service.settle_debt(user, item_id)
-                original = await split_service.get_original(item)
-                creditor = await UserRepository(session).get_by_id(original.user_id)
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         except ValueError as error:
             await query.message.reply_text(str(error))
             return
 
         await query.edit_message_text(
-<<<<<<< HEAD
             f"پرداخت شد: {Formatters.money(item.amount)}\nموجودی: {Formatters.money(user.balance)}")
-=======
-            f"پرداخت شد: {item.amount:,} تومان\nموجودی: {user.balance:,} تومان"
-        )
-        await Notifier.send(
-            context.bot, creditor.tel_id,
-            f"{user.username} سهم {item.amount:,} تومانی «{original.category_name}» را پرداخت کرد.",
-        )
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 
     async def reject(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         query = update.callback_query
@@ -109,30 +91,14 @@ class SettlementHandler:
             async with SessionLocal() as session, session.begin():
                 user = await UserRepository(session).get_by_tel_id(str(query.from_user.id))
                 if user is None:
-<<<<<<< HEAD
                     raise ValueError(Message.LOGIN_REQUIRED)
                 item = await SplitService(session).reject_debt(user, item_id)
 
-=======
-                    raise ValueError("ابتدا وارد حساب شو.")
-                split_service = SplitService(session)
-                item = await split_service.reject_debt(user, item_id)
-                original = await split_service.get_original(item)
-                creditor = await UserRepository(session).get_by_id(original.user_id)
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         except ValueError as error:
             await query.message.reply_text(str(error))
             return
 
-<<<<<<< HEAD
         await query.edit_message_text(f"این بدهی را رد کردی: {Formatters.money(item.amount)}")
-=======
-        await query.edit_message_text(f"این بدهی را رد کردی: {item.amount:,} تومان")
-        await Notifier.send(
-            context.bot, creditor.tel_id,
-            f"{user.username} سهم {item.amount:,} تومانی «{original.category_name}» را رد کرد.",
-        )
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 
     def get_handlers(self):
         return [

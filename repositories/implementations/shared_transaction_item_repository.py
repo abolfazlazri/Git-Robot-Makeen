@@ -12,13 +12,6 @@ class SharedTransactionItemRepository(BaseRepository, ISharedTransactionItemRepo
     def __init__(self, session):
         super().__init__(session, SharedTransactionItem)
 
-    async def get_by_id_for_update(self, item_id: int) -> SharedTransactionItem | None:
-        """سهم را قفل می‌کند تا دو پرداخت هم‌زمان یک بدهی را دوبار تسویه نکنند."""
-        stmt = (select(SharedTransactionItem)
-                .where(SharedTransactionItem.id == item_id)
-                .with_for_update())
-        return await self.session.scalar(stmt)
-
     async def get_by_user_id(self, user_id: int) -> list[SharedTransactionItem]:
         stmt = select(SharedTransactionItem).where(
             SharedTransactionItem.user_id == user_id)

@@ -33,3 +33,7 @@ class ITransactionRepository(IRepository):
     @abstractmethod
     async def delete(self, transaction_id: int) -> bool:
         pass
+
+    @abstractmethod
+    async def count_all(self) -> int:
+        pass

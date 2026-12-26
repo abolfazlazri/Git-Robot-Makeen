@@ -1,35 +1,34 @@
-from enums.shared_transaction_status import SharedTransactionStatus
-from enums.transaction_type import TransactionType
-from repositories.implementations.user_repository import UserRepository
+from models.user import User
 from repositories.implementations.transaction_repository import TransactionRepository
-from repositories.implementations.shared_transaction_item_repository import SharedTransactionItemRepository
+from repositories.implementations.user_repository import UserRepository
 
 
 class AdminService:
-    """گزارش‌های فقط‌خواندنی برای مدیر ربات."""
 
     def __init__(self, session):
         self.user_repository = UserRepository(session)
         self.transaction_repository = TransactionRepository(session)
-        self.item_repository = SharedTransactionItemRepository(session)
 
-    async def list_users(self):
-        return await self.user_repository.get_all()
-
-    async def get_summary(self) -> dict:
-        users = await self.user_repository.get_all()
-        transactions = await self.transaction_repository.get_all()
-        pending = await self.item_repository.get_by_status(SharedTransactionStatus.PENDING.value)
+    async def get_stats(self) -> dict:
+        """آمار کلی ربات: تعداد کاربران، تعداد تراکنش‌ها و مجموع موجودی کاربران."""
 
         return {
-            "users": len(users),
-            "linked_users": len([u for u in users if u.tel_id]),
-            "total_balance": sum(u.balance for u in users),
-            "transactions": len(transactions),
-            "deposits": sum(t.amount for t in transactions
-                            if t.transaction_type == TransactionType.DEPOSIT.value),
-            "withdraws": sum(t.amount for t in transactions
-                             if t.transaction_type == TransactionType.WITHDRAW.value),
-            "pending_debts": len(pending),
-            "pending_amount": sum(i.amount for i in pending),
+            "users": await self.user_repository.count(),
+            "transactions": await self.transaction_repository.count_all(),
+            "total_balance": await self.user_repository.get_total_balance(),
         }
+
+    async def get_users(self, limit: int = 30) -> list[User]:
+        """آخرین کاربران ثبت‌نام‌شده."""
+
+        return await self.user_repository.get_all(limit)
+
+    async def get_user_info(self, username: str) -> tuple[User, int]:
+        """کاربر با نام‌کاربری داده‌شده و تعداد تراکنش‌های او را برمی‌گرداند."""
+
+        user = await self.user_repository.get_by_username(username.strip().lower())
+        if user is None:
+            raise ValueError(f"کاربر {username.strip()} پیدا نشد.")
+
+        transactions = await self.transaction_repository.get_by_user_id(user.id)
+        return user, len(transactions)

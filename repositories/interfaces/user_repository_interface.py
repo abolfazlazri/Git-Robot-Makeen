@@ -20,3 +20,15 @@ class IUserRepository(IRepository):
     @abstractmethod
     async def get_by_username(self, username: str) -> User | None:
         pass
+
+    @abstractmethod
+    async def get_all(self, limit: int) -> list[User]:
+        pass
+
+    @abstractmethod
+    async def count(self) -> int:
+        pass
+
+    @abstractmethod
+    async def get_total_balance(self) -> int:
+        pass

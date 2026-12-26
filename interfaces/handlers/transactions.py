@@ -78,12 +78,8 @@ class TransactionHandler:
         if update.message.text not in categories:
             await update.message.reply_text('یکی از دسته‌های روی صفحه‌کلید را انتخاب کن:', reply_markup=keyboard)
             return self.CATEGORY
-<<<<<<< HEAD
 
         context.user_data['transaction_category'] = update.message.text
-=======
-        context.user_data["transaction_category"] = update.message.text
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
         await update.message.reply_text(
             'توضیحات را بنویس یا برای رد کردن - بفرست:', reply_markup=MainMenu.cancel_menu)
         return self.DESCRIPTION
@@ -93,19 +89,12 @@ class TransactionHandler:
         description = '' if text == '-' else text
 
         if description and not Validators.validate_text(description):
-<<<<<<< HEAD
             await update.message.reply_text('توضیحات حداکثر ۲۵۰ کاراکتر باشد؛ دوباره بنویس:')
             return self.DESCRIPTION
 
         amount = context.user_data.get('transaction_amount')
         category = context.user_data.get('transaction_category')
         income = self.is_income(context)
-=======
-            await update.message.reply_text("توضیحات حداکثر ۲۵۰ کاراکتر باشد؛ دوباره بنویس:")
-            return self.DESCRIPTION
-
-        telegram_id = str(update.effective_user.id)
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 
         try:
             async with SessionLocal() as session, session.begin():
@@ -115,23 +104,11 @@ class TransactionHandler:
                     self.clear_data(context)
                     return ConversationHandler.END
 
-<<<<<<< HEAD
                 service = AccountService(session)
                 if income:
                     await service.deposit(user, amount, category, description=description)
                 else:
                     await service.withdraw(user, amount, category, description=description)
-=======
-                    account_service = AccountService(session)
-                    if kind == "income":
-                        await account_service.deposit(
-                            user, amount, category, is_shared=False, description=description
-                        )
-                    else:
-                        await account_service.withdraw(
-                            user, amount, category, is_shared=False, description=description
-                        )
->>>>>>> 8f4ca255406076f96952988203f6bb1344f2451f
 
             await update.message.reply_text(
                 'تراکنش با موفقیت ذخیره شد.\n'

@@ -19,10 +19,16 @@ class UserRepository(BaseRepository, IUserRepository):
             update(User).where(User.tel_id == tel_id).values(tel_id=None))
 
     async def get_by_username(self, username: str) -> User | None:
-        stmt = select(User).where(func.lower(User.username) == username.lower())
+        stmt = select(User).where(User.username == username)
         return await self.session.scalar(stmt)
 
-    async def get_by_id_for_update(self, user_id: int) -> User | None:
-        """ردیف کاربر را با قفل (SELECT ... FOR UPDATE) تا پایان تراکنش می‌خواند."""
-        stmt = select(User).where(User.id == user_id).with_for_update()
-        return await self.session.scalar(stmt)
+    async def get_all(self, limit: int) -> list[User]:
+        stmt = select(User).order_by(User.id.desc()).limit(limit)
+        result = await self.session.scalars(stmt)
+        return list(result.all())
+
+    async def count(self) -> int:
+        return await self.session.scalar(select(func.count(User.id))) or 0
+
+    async def get_total_balance(self) -> int:
+        return int(await self.session.scalar(select(func.sum(User.balance))) or 0)
