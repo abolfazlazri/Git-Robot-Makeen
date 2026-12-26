@@ -22,6 +22,10 @@ class UserRepository(BaseRepository, IUserRepository):
         stmt = select(User).where(User.username == username)
         return await self.session.scalar(stmt)
 
+    async def get_by_email(self, email: str) -> User | None:
+        stmt = select(User).where(User.email == email)
+        return await self.session.scalar(stmt)
+
     async def get_all(self, limit: int) -> list[User]:
         stmt = select(User).order_by(User.id.desc()).limit(limit)
         result = await self.session.scalars(stmt)
