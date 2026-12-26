@@ -1,6 +1,7 @@
 from telegram import Update
 from telegram.ext import CommandHandler, MessageHandler, ContextTypes, filters
 from interfaces.keyboards.main_menu import MainMenu
+from interfaces.keyboards.settings import SettingsMenu
 from interfaces.session import require_login
 from services.auth_service import AuthService
 from utils.database import SessionLocal
@@ -32,8 +33,8 @@ class StartHandler:
         )
 
     async def settings(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        # TODO: تغییر رمز عبور و ویرایش نام.
-        await update.message.reply_text("تنظیمات هنوز آماده نیست.")
+        if await require_login(update):
+            await update.message.reply_text("تنظیمات حساب:", reply_markup=SettingsMenu.menu)
 
     async def logout(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         async with SessionLocal() as session, session.begin():

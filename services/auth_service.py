@@ -38,3 +38,19 @@ class AuthService:
 
     async def logout(self, tel_id: str) -> None:
         await self.user_repository.unlink_tel_id(tel_id)
+
+    @staticmethod
+    def check_password(user: User, password: str) -> None:
+        """رمز واردشده باید با رمز فعلی کاربر یکی باشد."""
+
+        if not Passwords.verify(password, user.password):
+            raise ValueError("رمز عبور اشتباه است.")
+
+    async def change_password(self, user: User, new_password: str) -> None:
+        """رمز جدید را هش می‌کند و ذخیره می‌کند (رمز فعلی را قبلاً با check_password بررسی کن)."""
+
+        if Passwords.verify(new_password, user.password):
+            raise ValueError("رمز جدید نباید با رمز فعلی یکی باشد.")
+
+        user.password = Passwords.hash(new_password)
+        await self.user_repository.update(user)
