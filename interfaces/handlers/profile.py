@@ -3,9 +3,6 @@ from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler, CommandHandler, MessageHandler, filters
 
 from interfaces.keyboards.main_menu import MainMenu
-from interfaces.keyboards.settings import SettingsMenu
-from interfaces.session import require_login
-from repositories.implementations.user_repository import UserRepository
 from services.auth_service import AuthService
 from utils.database import SessionLocal
 from utils.message import Message
@@ -15,43 +12,58 @@ logger = logging.getLogger(__name__)
 
 
 class ProfileHandler:
-    """تغییر رمز عبور از بخش تنظیمات."""
+    """فراموشی رمز عبور: بررسی ایمیل و ثبت رمز جدید."""
 
-    PASSWORD_OLD, PASSWORD_NEW = range(2)
+    USERNAME, EMAIL, PASSWORD_NEW = range(3)
 
     @staticmethod
     async def delete_message(update: Update):
-        """پیام حاوی رمز از چت پاک می‌شود."""
+        """پیام حاوی ایمیل یا رمز از چت پاک می‌شود."""
 
         try:
             await update.message.delete()
         except Exception:
             pass
 
-    # ---------- تغییر رمز عبور ----------
+    @staticmethod
+    def clear_data(context):
+        context.user_data.pop("reset_username", None)
+        context.user_data.pop("reset_email", None)
 
-    async def password_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        if await require_login(update) is None:
-            return ConversationHandler.END
+    # ---------- فراموشی رمز عبور ----------
 
+    async def forgot_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(
-            "رمز عبور فعلی را وارد کن:", reply_markup=MainMenu.cancel_menu)
-        return self.PASSWORD_OLD
+            "نام کاربری را وارد کن:", reply_markup=MainMenu.cancel_menu)
+        return self.USERNAME
 
-    async def get_old_password(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        password = update.message.text
+    async def get_username(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        username = update.message.text.strip()
+
+        if not Validators.validate_username(username):
+            await update.message.reply_text(
+                "نام کاربری باید ۳ تا ۳۰ کاراکتر و شامل حروف انگلیسی، عدد یا _ باشد.")
+            return self.USERNAME
+
+        context.user_data["reset_username"] = username
+        await update.message.reply_text("ایمیلی که با آن ثبت‌نام کردی را وارد کن:")
+        return self.EMAIL
+
+    async def get_email(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        email = update.message.text.strip()
         await self.delete_message(update)
 
-        user = await require_login(update)
-        if user is None:
+        try:
+            async with SessionLocal() as session:
+                await AuthService(session).check_recovery_email(
+                    context.user_data.get("reset_username"), email)
+
+        except ValueError as error:
+            self.clear_data(context)
+            await update.effective_message.reply_text(str(error), reply_markup=MainMenu.auth_menu)
             return ConversationHandler.END
 
-        try:
-            AuthService.check_password(user, password)
-        except ValueError as error:
-            await update.effective_message.reply_text(f"{error} دوباره وارد کن:")
-            return self.PASSWORD_OLD
-
+        context.user_data["reset_email"] = email
         await update.effective_message.reply_text("رمز عبور جدید را وارد کن:")
         return self.PASSWORD_NEW
 
@@ -66,28 +78,28 @@ class ProfileHandler:
 
         try:
             async with SessionLocal() as session, session.begin():
-                user = await UserRepository(session).get_by_tel_id(str(update.effective_user.id))
-                if user is None:
-                    await update.effective_message.reply_text(
-                        Message.LOGIN_REQUIRED, reply_markup=MainMenu.auth_menu)
-                    return ConversationHandler.END
-
-                await AuthService(session).change_password(user, password)
+                await AuthService(session).reset_password(
+                    context.user_data.get("reset_username"),
+                    context.user_data.get("reset_email"),
+                    password)
 
             await update.effective_message.reply_text(
-                "رمز عبور با موفقیت تغییر کرد.", reply_markup=SettingsMenu.menu)
+                "رمز عبور با موفقیت تغییر کرد. حالا با رمز جدید وارد شو.",
+                reply_markup=MainMenu.auth_menu)
 
         except ValueError as error:
-            await update.effective_message.reply_text(str(error), reply_markup=SettingsMenu.menu)
+            await update.effective_message.reply_text(str(error), reply_markup=MainMenu.auth_menu)
 
         except Exception:
-            logger.exception("Change password error")
-            await update.effective_message.reply_text(Message.ERROR, reply_markup=SettingsMenu.menu)
+            logger.exception("Reset password error")
+            await update.effective_message.reply_text(Message.ERROR, reply_markup=MainMenu.auth_menu)
 
+        self.clear_data(context)
         return ConversationHandler.END
 
     async def cancel(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text(Message.CANCELED, reply_markup=SettingsMenu.menu)
+        self.clear_data(context)
+        await update.message.reply_text(Message.CANCELED, reply_markup=MainMenu.auth_menu)
         return ConversationHandler.END
 
     def get_handlers(self):
@@ -98,14 +110,15 @@ class ProfileHandler:
             MessageHandler(filters.Text([MainMenu.BTN_CANCEL]), self.cancel),
         ]
 
-        change_password = ConversationHandler(
+        forgot_password = ConversationHandler(
             entry_points=[MessageHandler(
-                filters.Text([SettingsMenu.BTN_CHANGE_PASSWORD]), self.password_start)],
+                filters.Text([MainMenu.BTN_FORGOT_PASSWORD]), self.forgot_start)],
             states={
-                self.PASSWORD_OLD: [MessageHandler(normal_text, self.get_old_password)],
+                self.USERNAME: [MessageHandler(normal_text, self.get_username)],
+                self.EMAIL: [MessageHandler(normal_text, self.get_email)],
                 self.PASSWORD_NEW: [MessageHandler(normal_text, self.get_new_password)],
             },
             fallbacks=fallbacks,
         )
 
-        return [change_password]
+        return [forgot_password]
