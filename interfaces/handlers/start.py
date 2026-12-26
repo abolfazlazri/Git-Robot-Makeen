@@ -1,7 +1,6 @@
 from telegram import Update
 from telegram.ext import CommandHandler, MessageHandler, ContextTypes, filters
 from interfaces.keyboards.main_menu import MainMenu
-from interfaces.keyboards.settings import SettingsMenu
 from interfaces.session import require_login
 from services.auth_service import AuthService
 from utils.database import SessionLocal
@@ -9,7 +8,7 @@ from utils.formatters import Formatters
 
 
 class StartHandler:
-    """دستور شروع، منوی اصلی، حساب کاربری، تنظیمات و خروج."""
+    """دستور شروع، منوی اصلی، حساب کاربری و خروج."""
 
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update):
@@ -32,10 +31,6 @@ class StartHandler:
             f"موجودی: {Formatters.money(user.balance)}"
         )
 
-    async def settings(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        if await require_login(update):
-            await update.message.reply_text("تنظیمات حساب:", reply_markup=SettingsMenu.menu)
-
     async def logout(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         async with SessionLocal() as session, session.begin():
             await AuthService(session).logout(str(update.effective_user.id))
@@ -48,6 +43,5 @@ class StartHandler:
             CommandHandler("start", self.start),
             MessageHandler(filters.Text([MainMenu.BTN_BACK]), self.show_main_menu),
             MessageHandler(filters.Text([MainMenu.BTN_ACCOUNT]), self.account),
-            MessageHandler(filters.Text([MainMenu.BTN_SETTINGS]), self.settings),
             MessageHandler(filters.Text([MainMenu.BTN_LOGOUT]), self.logout),
         ]
