@@ -9,9 +9,11 @@ from utils.date_utils import DateUtils
 
 class AccountService:
 
+
     def __init__(self, session):
         self.transaction_repository = TransactionRepository(session)
         self.user_repository = UserRepository(session)
+
 
     async def deposit(
             self,
@@ -28,20 +30,19 @@ class AccountService:
         user.balance += amount
 
         transaction = Transaction(
-            user_id=user.id,
-            amount=amount,
-            category_name=category,
-            transaction_type=TransactionType.DEPOSIT.value,
-            created_at=DateUtils.now(),
-            is_shared=is_shared,
-            description=description or None
+            user_id = user.id,
+            amount = amount,
+            category_name = category,
+            transaction_type = TransactionType.DEPOSIT.value,
+            created_at = DateUtils.now(),
+            is_shared = is_shared,
+            description = description or None
         )
         await self.transaction_repository.add(transaction)
         await self.user_repository.update(user)
         return transaction
 
-    @is_amount_positive_decorator
-    @is_balance_sufficient_decorator
+
     async def withdraw(
             self,
             user: User,
@@ -60,13 +61,13 @@ class AccountService:
         user.balance -= amount
 
         transaction = Transaction(
-            user_id=user.id,
-            amount=amount,
-            category_name=category,
-            transaction_type=TransactionType.WITHDRAW.value,
-            created_at=DateUtils.now(),
-            is_shared=is_shared,
-            description=description or None
+            user_id = user.id,
+            amount = amount,
+            category_name = category,
+            transaction_type = TransactionType.WITHDRAW.value,
+            created_at = DateUtils.now(),
+            is_shared = is_shared,
+            description = description or None
         )
         await self.transaction_repository.add(transaction)
         await self.user_repository.update(user)
@@ -75,17 +76,24 @@ class AccountService:
     async def show_all_transactions(self, user: User) -> list[Transaction]:
         return await self.transaction_repository.get_by_user_id(user.id)
 
-    async def get_report(self, user: User, start_date: datetime, end_date: datetime) -> dict:
-        """گزارش یک بازه‌ی زمانی: جمع کل درآمد و هزینه + جمع هر دسته‌بندی."""
+    async def get_report(
+            self,
+            user: User,
+            start_date: datetime,
+            end_date: datetime
+    ) -> dict:
 
         rows = await self.transaction_repository.get_category_totals(
-            user.id, start_date, end_date)
+            user.id,
+            start_date,
+            end_date
+        )
 
         report = {
             "count": 0,
             "income": 0,
             "expense": 0,
-            "income_categories": [],   # (نام دسته، مجموع، تعداد)
+            "income_categories": [],
             "expense_categories": [],
         }
 
@@ -100,7 +108,7 @@ class AccountService:
                 report["expense"] += total
                 report["expense_categories"].append((category, total, count))
 
-        # دسته‌ی پرخرج‌تر بالاتر نمایش داده می‌شود.
-        report["income_categories"].sort(key=lambda row: row[1], reverse=True)
-        report["expense_categories"].sort(key=lambda row: row[1], reverse=True)
+
+        report["income_categories"].sort(key = lambda row: row[1], reverse = True)
+        report["expense_categories"].sort(key = lambda row: row[1], reverse = True)
         return report

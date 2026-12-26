@@ -7,27 +7,40 @@ class AuthService:
 
     def __init__(self, session):
         self.user_repository = UserRepository(session)
-        self.password_hasher = PasswordHasher()
 
-    async def register(self, username: str, password: str, tel_id: str, first_name: str) -> User:
+    async def register(
+            self,
+            username: str,
+            password: str,
+            tel_id: str,
+            first_name: str
+    ) -> User:
+
         username = username.lower()
 
         if await self.user_repository.get_by_username(username):
             raise ValueError("این نام کاربری قبلاً ثبت شده است.")
 
-        # هر حساب تلگرام فقط به یک کاربر وصل می‌ماند.
         await self.user_repository.unlink_tel_id(tel_id)
 
         user = User(
-            username=username,
-            password=Passwords.hash(password),
-            balance=0,
-            tel_id=tel_id,
-            first_name=first_name,
+            username = username,
+            password = Passwords.hash(password),
+            balance = 0,
+            tel_id = tel_id,
+            first_name = first_name,
         )
+
         return await self.user_repository.add(user)
 
-    async def login(self, username: str, password: str, tel_id: str) -> User:
+
+    async def login(
+            self,
+            username: str,
+            password: str,
+            tel_id: str
+    ) -> User:
+
         user = await self.user_repository.get_by_username(username.lower())
 
         if user is None or not Passwords.verify(password, user.password):
@@ -35,7 +48,9 @@ class AuthService:
 
         await self.user_repository.unlink_tel_id(tel_id)
         user.tel_id = tel_id
+
         return user
+
 
     async def logout(self, tel_id: str) -> None:
         await self.user_repository.unlink_tel_id(tel_id)
