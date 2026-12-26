@@ -9,6 +9,7 @@ class User(Base):
     tel_id = Column(String(100), unique=True, index=True)
     username = Column(String(100), unique=True)
     password = Column(String(100))
+    email = Column(String(254), unique=True)
     first_name = Column(String(100))
     balance = Column(BigInteger, default=0)
     transactions = relationship('Transaction', back_populates='user')
