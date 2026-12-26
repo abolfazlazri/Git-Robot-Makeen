@@ -14,11 +14,12 @@ logger = logging.getLogger(__name__)
 class AuthHandler:
     """مکالمه‌ی چندمرحله‌ای ثبت‌نام و ورود."""
 
-    USERNAME, PASSWORD = range(2)
+    USERNAME, EMAIL, PASSWORD = range(3)
 
     @staticmethod
     def clear_data(context):
         context.user_data.pop('auth_username', None)
+        context.user_data.pop('auth_email', None)
         context.user_data.pop('auth_action', None)
 
     async def auth_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -39,6 +40,30 @@ class AuthHandler:
             return self.USERNAME
 
         context.user_data['auth_username'] = username
+
+        # ایمیل فقط هنگام ثبت‌نام گرفته می‌شود.
+        if context.user_data.get('auth_action') == 'register':
+            await update.message.reply_text('ایمیل خود را وارد کن (برای بازیابی رمز عبور):')
+            return self.EMAIL
+
+        await update.message.reply_text('رمز عبور را وارد کن:')
+        return self.PASSWORD
+
+    async def get_email(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        email = update.message.text.strip()
+
+        if not Validators.validate_email(email):
+            await update.message.reply_text('ایمیل معتبر نیست. دوباره وارد کن:')
+            return self.EMAIL
+
+        try:
+            async with SessionLocal() as session:
+                await AuthService(session).check_email_is_free(email)
+        except ValueError as error:
+            await update.message.reply_text(f'{error} ایمیل دیگری وارد کن:')
+            return self.EMAIL
+
+        context.user_data['auth_email'] = email
         await update.message.reply_text('رمز عبور را وارد کن:')
         return self.PASSWORD
 
@@ -65,7 +90,8 @@ class AuthHandler:
                 tel_id = str(telegram_user.id)
 
                 if action == 'register':
-                    await auth_service.register(username, password, tel_id, telegram_user.first_name or '')
+                    email = context.user_data.get('auth_email')
+                    await auth_service.register(username, password, email, tel_id, telegram_user.first_name or '')
                 else:
                     await auth_service.login(username, password, tel_id)
 
@@ -97,6 +123,7 @@ class AuthHandler:
             ],
             states={
                 self.USERNAME: [MessageHandler(normal_text, self.get_username)],
+                self.EMAIL: [MessageHandler(normal_text, self.get_email)],
                 self.PASSWORD: [MessageHandler(normal_text, self.get_password)],
             },
             fallbacks=[

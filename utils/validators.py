@@ -60,6 +60,13 @@ class Validators:
         return isinstance(value, str) and len(value) >= 8
 
     @staticmethod
+    def validate_email(value):
+        """ایمیل باید به شکل name@example.com باشد."""
+
+        return (isinstance(value, str) and len(value) <= 254
+                and bool(re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", value)))
+
+    @staticmethod
     def validate_text(value, max_length=250):
         """بررسی معتبر بودن متن و توضیحات."""
 

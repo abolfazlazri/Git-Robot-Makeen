@@ -22,6 +22,10 @@ class IUserRepository(IRepository):
         pass
 
     @abstractmethod
+    async def get_by_email(self, email: str) -> User | None:
+        pass
+
+    @abstractmethod
     async def get_all(self, limit: int) -> list[User]:
         pass
 
