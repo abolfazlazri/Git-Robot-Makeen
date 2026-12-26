@@ -8,11 +8,13 @@ class AuthService:
     def __init__(self, session):
         self.user_repository = UserRepository(session)
 
-    async def register(self, username: str, password: str, tel_id: str, first_name: str) -> User:
+    async def register(self, username: str, password: str, email: str, tel_id: str, first_name: str) -> User:
         username = username.lower()
 
         if await self.user_repository.get_by_username(username):
             raise ValueError("این نام کاربری قبلاً ثبت شده است.")
+
+        await self.check_email_is_free(email)
 
         # هر حساب تلگرام فقط به یک کاربر وصل می‌ماند.
         await self.user_repository.unlink_tel_id(tel_id)
@@ -20,6 +22,7 @@ class AuthService:
         user = User(
             username=username,
             password=Passwords.hash(password),
+            email=email.lower(),
             balance=0,
             tel_id=tel_id,
             first_name=first_name,
@@ -39,18 +42,27 @@ class AuthService:
     async def logout(self, tel_id: str) -> None:
         await self.user_repository.unlink_tel_id(tel_id)
 
-    @staticmethod
-    def check_password(user: User, password: str) -> None:
-        """رمز واردشده باید با رمز فعلی کاربر یکی باشد."""
+    async def check_email_is_free(self, email: str) -> None:
+        """هر ایمیل فقط برای یک حساب ثبت می‌شود."""
 
-        if not Passwords.verify(password, user.password):
-            raise ValueError("رمز عبور اشتباه است.")
+        if await self.user_repository.get_by_email(email.lower()):
+            raise ValueError("این ایمیل قبلاً ثبت شده است.")
 
-    async def change_password(self, user: User, new_password: str) -> None:
-        """رمز جدید را هش می‌کند و ذخیره می‌کند (رمز فعلی را قبلاً با check_password بررسی کن)."""
+    async def check_recovery_email(self, username: str, email: str) -> User:
+        """ایمیل واردشده باید با ایمیل ثبت‌شده‌ی همین نام کاربری یکی باشد."""
 
-        if Passwords.verify(new_password, user.password):
-            raise ValueError("رمز جدید نباید با رمز فعلی یکی باشد.")
+        user = await self.user_repository.get_by_username(username.lower())
 
+        if user is None or user.email != email.lower():
+            raise ValueError("نام کاربری یا ایمیل اشتباه است.")
+
+        return user
+
+    async def reset_password(self, username: str, email: str, new_password: str) -> None:
+        """رمز جدید را هش می‌کند و ذخیره می‌کند."""
+
+        user = await self.check_recovery_email(username, email)
         user.password = Passwords.hash(new_password)
+        # بعد از تغییر رمز، حساب از تلگرام قبلی خارج می‌شود و باید دوباره وارد شد.
+        user.tel_id = None
         await self.user_repository.update(user)
