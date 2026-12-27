@@ -16,7 +16,6 @@ logger = logging.getLogger(__name__)
 
 
 class TransactionHandler:
-    """ثبت درآمد و هزینه به صورت مکالمه‌ی چندمرحله‌ای."""
 
     AMOUNT, CATEGORY, DESCRIPTION = range(3)
 

@@ -11,10 +11,7 @@ from utils.formatters import Formatters
 from utils.message import Message
 
 logger = logging.getLogger(__name__)
-
-
 class AdminHandler:
-    """پنل ادمین: آمار ربات، فهرست کاربران و اطلاعات یک کاربر."""
 
     USERNAME = 0
 
@@ -60,8 +57,6 @@ class AdminHandler:
         except Exception:
             logger.exception("Admin users error")
             await update.message.reply_text("دریافت فهرست کاربران با خطا مواجه شد.", reply_markup=AdminMenu.menu)
-
-    # ---------- اطلاعات کاربر ----------
 
     async def user_info_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not await require_admin(update):

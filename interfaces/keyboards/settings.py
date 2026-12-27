@@ -3,7 +3,6 @@ from interfaces.keyboards.main_menu import MainMenu
 
 
 class SettingsMenu:
-    """صفحه‌کلید بخش تنظیمات حساب."""
 
     BTN_CHANGE_PASSWORD = "🔑 تغییر رمز عبور"
 

@@ -27,6 +27,8 @@ class AccountService:
         if amount <= 0:
             raise ValueError("مبلغ باید بیشتر از صفر باشد.")
 
+        user = await self.user_repository.get_for_update(user.id)
+
         user.balance += amount
 
         transaction = Transaction(
@@ -58,6 +60,8 @@ class AccountService:
         if amount > user.balance:
             raise ValueError(f"موجودی کافی نیست. موجودی فعلی: {user.balance:,} تومان")
 
+        user = await self.user_repository.get_for_update(user.id)
+
         user.balance -= amount
 
         transaction = Transaction(
@@ -76,12 +80,7 @@ class AccountService:
     async def show_all_transactions(self, user: User) -> list[Transaction]:
         return await self.transaction_repository.get_by_user_id(user.id)
 
-    async def get_report(
-            self,
-            user: User,
-            start_date: datetime,
-            end_date: datetime
-    ) -> dict:
+    async def get_report(self, user: User, start_date: datetime, end_date: datetime) -> dict:
 
         rows = await self.transaction_repository.get_category_totals(
             user.id,
@@ -93,7 +92,7 @@ class AccountService:
             "count": 0,
             "income": 0,
             "expense": 0,
-            "income_categories": [],
+            "income_categories": [],   
             "expense_categories": [],
         }
 

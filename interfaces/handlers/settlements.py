@@ -11,7 +11,6 @@ from utils.message import Message
 
 
 class SettlementHandler:
-    """نمایش بدهی‌ها و طلب‌ها و پرداخت یا رد کردن سهم دنگ."""
 
     BTN_PAY = "💳 پرداخت بدهی"
     BTN_PENDING = "⏳ طلب‌های من"

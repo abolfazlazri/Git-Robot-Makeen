@@ -19,13 +19,10 @@ class SplitService:
         self.user_repository = UserRepository(session)
         self.account_service = AccountService(session)
 
-    async def create_shared_expense(
-            self,
-            user: User,
-            total: int,
-            category: str,
-            shares: dict[str, int]
-    ):
+    async def create_shared_expense(self, user: User, total: int, category: str, shares: dict[str, int]):
+        
+
+        
 
         if not shares:
             raise ValueError("حداقل یک نفر غیر از خودت را وارد کن.")
@@ -70,6 +67,7 @@ class SplitService:
 
 
     async def get_original(self, item: SharedTransactionItem):
+        
 
         shared = await self.shared_transaction_repository.get_by_id(item.shared_transaction_id)
 
@@ -109,8 +107,7 @@ class SplitService:
 
 
     async def get_user_item(self, user: User, item_id: int) -> SharedTransactionItem:
-
-        item = await self.item_repository.get_by_id(item_id)
+        item = await self.item_repository.get_for_update(item_id)
 
         if item is None or item.user_id != user.id:
             raise ValueError("این بدهی پیدا نشد.")
@@ -125,6 +122,10 @@ class SplitService:
 
         item = await self.get_user_item(user, item_id)
         original = await self.get_original(item)
+
+        for user_id in sorted((user.id, original.user_id)):
+            await self.user_repository.get_for_update(user_id)
+            
         creditor = await self.user_repository.get_by_id(original.user_id)
 
         await self.account_service.withdraw(

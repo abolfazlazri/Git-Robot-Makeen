@@ -16,6 +16,7 @@ class AdminService:
             "total_balance": await self.user_repository.get_total_balance(),
         }
 
+    async def get_users(self, limit: int = 30) -> list[User]:
 
     async def get_users(self, limit: int = 30) -> list[User]:
         return await self.user_repository.get_all(limit)

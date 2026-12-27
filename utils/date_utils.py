@@ -3,13 +3,12 @@ from zoneinfo import ZoneInfo
 
 
 class DateUtils:
-    """زمان به وقت ایران؛ ثبت تراکنش‌ها و گزارش‌ها از همین‌جا می‌خوانند."""
-
+    
     TIMEZONE = ZoneInfo("Asia/Tehran")
 
     @classmethod
     def now(cls) -> datetime:
-        # ستون‌های دیتابیس بدون timezone هستند، پس tzinfo حذف می‌شود.
+        
         return datetime.now(cls.TIMEZONE).replace(tzinfo=None)
 
     @classmethod

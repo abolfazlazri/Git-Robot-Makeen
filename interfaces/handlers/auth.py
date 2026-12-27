@@ -9,8 +9,6 @@ from utils.message import Message
 from utils.validators import Validators
 
 logger = logging.getLogger(__name__)
-
-
 class AuthHandler:
     """مکالمه‌ی چندمرحله‌ای ثبت‌نام و ورود."""
 

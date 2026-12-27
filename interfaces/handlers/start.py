@@ -8,7 +8,6 @@ from utils.formatters import Formatters
 
 
 class StartHandler:
-    """دستور شروع، منوی اصلی، حساب کاربری و خروج."""
 
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update):

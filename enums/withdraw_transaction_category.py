@@ -1,6 +1,4 @@
 from enum import Enum
-
-
 class WithdrawCategory(Enum):
     FOOD = "🍔 خوراک"
     TRANSPORT = "🚗 حمل و نقل"
