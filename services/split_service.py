@@ -17,7 +17,13 @@ class SplitService:
         self.user_repository = UserRepository(session)
         self.account_service = AccountService(session)
 
-    async def create_shared_expense(self, user: User, total: int, category: str, shares: dict[str, int]):
+    async def create_shared_expense(
+            self,
+            user: User,
+            total: int,
+            category: str,
+            shares: dict[str, int]
+    ):
         
         if not shares:
             raise ValueError("حداقل یک نفر غیر از خودت را وارد کن.")
@@ -27,63 +33,79 @@ class SplitService:
             raise ValueError("جمع سهم‌ها از مبلغ کل بیشتر است.")
 
         debtors = []
+
         for username, amount in shares.items():
             debtor = await self.user_repository.get_by_username(username)
             if debtor is None:
                 raise ValueError(f"کاربر {username} پیدا نشد.")
             if debtor.id == user.id:
                 raise ValueError("نام خودت را وارد نکن؛ باقی‌مانده سهم خودت حساب می‌شود.")
+
             debtors.append((debtor, amount))
 
         transaction = await self.account_service.withdraw(user, total, category, is_shared=True)
         shared = await self.shared_transaction_repository.add(
-            SharedTransaction(transaction_id=transaction.id))
+            SharedTransaction(transaction_id = transaction.id)
+        )
 
         for debtor, amount in debtors:
             await self.item_repository.add(SharedTransactionItem(
-                shared_transaction_id=shared.id,
-                user_id=debtor.id,
-                amount=amount,
-                status=SharedTransactionStatus.PENDING.value))
+                shared_transaction_id = shared.id,
+                user_id = debtor.id,
+                amount = amount,
+                status = SharedTransactionStatus.PENDING.value)
+            )
 
-        
         if own_share > 0:
             await self.item_repository.add(SharedTransactionItem(
-                shared_transaction_id=shared.id,
-                user_id=user.id,
-                amount=own_share,
-                status=SharedTransactionStatus.PAID.value))
+                shared_transaction_id = shared.id,
+                user_id = user.id,
+                amount = own_share,
+                status = SharedTransactionStatus.PAID.value)
+            )
 
         return debtors, own_share
+
 
     async def get_original(self, item: SharedTransactionItem):
         
 
         shared = await self.shared_transaction_repository.get_by_id(item.shared_transaction_id)
+
         return await self.transaction_repository.get_by_id(shared.transaction_id)
+
 
     async def get_debts(self, user: User):
 
         items = await self.item_repository.get_by_user_and_status(
-            user.id, SharedTransactionStatus.PENDING.value)
+            user.id,
+            SharedTransactionStatus.PENDING.value
+        )
 
         result = []
+
         for item in items:
             original = await self.get_original(item)
             creditor = await self.user_repository.get_by_id(original.user_id)
             result.append((item, creditor, original))
+
         return result
 
     async def get_receivables(self, user: User):
 
         items = await self.item_repository.get_by_creditor_and_status(
-            user.id, SharedTransactionStatus.PENDING.value)
+            user.id,
+            SharedTransactionStatus.PENDING.value
+        )
 
         result = []
+
         for item in items:
             debtor = await self.user_repository.get_by_id(item.user_id)
             result.append((item, debtor, await self.get_original(item)))
+
         return result
+
 
     async def get_user_item(self, user: User, item_id: int) -> SharedTransactionItem:
         item = await self.item_repository.get_for_update(item_id)
@@ -96,6 +118,7 @@ class SplitService:
 
         return item
 
+
     async def settle_debt(self, user: User, item_id: int):
 
         item = await self.get_user_item(user, item_id)
@@ -106,13 +129,24 @@ class SplitService:
             
         creditor = await self.user_repository.get_by_id(original.user_id)
 
-        await self.account_service.withdraw(user, item.amount, original.category_name, is_shared=True)
+        await self.account_service.withdraw(
+            user,
+            item.amount,
+            original.category_name,
+            is_shared = True
+        )
         await self.account_service.deposit(
-            creditor, item.amount, DepositCategory.PORTION.value, is_shared=True)
+            creditor,
+            item.amount,
+            DepositCategory.PORTION.value,
+            is_shared = True
+        )
 
         item.status = SharedTransactionStatus.PAID.value
         await self.item_repository.update(item)
+
         return item
+
 
     async def reject_debt(self, user: User, item_id: int):
 
@@ -120,4 +154,5 @@ class SplitService:
 
         item.status = SharedTransactionStatus.REJECTED.value
         await self.item_repository.update(item)
+
         return item
