@@ -52,13 +52,13 @@ class AccountService:
             description: str = ""
     ) -> Transaction:
 
+        user = await self.user_repository.get_for_update(user.id)
+
         if amount <= 0:
             raise ValueError("مبلغ باید بیشتر از صفر باشد.")
 
         if amount > user.balance:
             raise ValueError(f"موجودی کافی نیست. موجودی فعلی: {user.balance:,} تومان")
-
-        user = await self.user_repository.get_for_update(user.id)
 
         user.balance -= amount
 
