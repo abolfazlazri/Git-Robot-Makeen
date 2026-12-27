@@ -19,11 +19,14 @@ class SplitService:
         self.user_repository = UserRepository(session)
         self.account_service = AccountService(session)
 
-    async def create_shared_expense(self, user: User, total: int, category: str, shares: dict[str, int]):
+    async def create_shared_expense(
+            self,
+            user: User,
+            total: int,
+            category: str,
+            shares: dict[str, int]
+    ):
         
-
-        
-
         if not shares:
             raise ValueError("حداقل یک نفر غیر از خودت را وارد کن.")
 

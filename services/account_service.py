@@ -80,7 +80,12 @@ class AccountService:
     async def show_all_transactions(self, user: User) -> list[Transaction]:
         return await self.transaction_repository.get_by_user_id(user.id)
 
-    async def get_report(self, user: User, start_date: datetime, end_date: datetime) -> dict:
+    async def get_report(
+            self,
+            user: User,
+            start_date: datetime,
+            end_date: datetime
+    ) -> dict:
 
         rows = await self.transaction_repository.get_category_totals(
             user.id,

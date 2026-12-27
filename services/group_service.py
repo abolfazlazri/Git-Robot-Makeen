@@ -49,6 +49,7 @@ class GroupService:
 
         return new_member
 
+
     async def get_user_groups(self, user: User):
 
         result = []

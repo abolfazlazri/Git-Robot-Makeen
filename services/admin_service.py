@@ -17,8 +17,6 @@ class AdminService:
         }
 
     async def get_users(self, limit: int = 30) -> list[User]:
-
-    async def get_users(self, limit: int = 30) -> list[User]:
         return await self.user_repository.get_all(limit)
 
     async def get_user_info(self, username: str) -> tuple[User, int]:
