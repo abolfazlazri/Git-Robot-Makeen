@@ -6,7 +6,6 @@ from utils.message import Message
 
 
 async def require_login(update):
-    """کاربر واردشده را برمی‌گرداند؛ اگر وارد نشده باشد پیام می‌دهد و None برمی‌گرداند."""
 
     async with SessionLocal() as session:
         user = await UserRepository(session).get_by_tel_id(str(update.effective_user.id))
@@ -18,7 +17,6 @@ async def require_login(update):
 
 
 async def require_admin(update):
-    """اگر کاربر ادمین باشد True برمی‌گرداند؛ در غیر این صورت پیام می‌دهد و False برمی‌گرداند."""
 
     if update.effective_user.id in ADMIN_IDS:
         return True

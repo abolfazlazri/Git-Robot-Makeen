@@ -14,7 +14,6 @@ from utils.validators import Validators
 
 
 class SharedExpenseHandler:
-    """ثبت هزینه‌ی مشترک (دنگ): مبلغ کل، دسته‌بندی و سهم دیگران."""
 
     AMOUNT, CATEGORY, SHARES = range(3)
 
@@ -25,7 +24,6 @@ class SharedExpenseHandler:
 
     @staticmethod
     def parse_shares(text):
-        """هر خط «نام‌کاربری مبلغ» است؛ خروجی {نام‌کاربری: مبلغ}."""
 
         shares = {}
         for line in text.strip().splitlines():

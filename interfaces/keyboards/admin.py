@@ -3,8 +3,7 @@ from interfaces.keyboards.main_menu import MainMenu
 
 
 class AdminMenu:
-    """صفحه‌کلید پنل ادمین."""
-
+    
     BTN_STATS = "📈 آمار ربات"
     BTN_USERS = "👥 فهرست کاربران"
     BTN_USER_INFO = "🔍 اطلاعات کاربر"

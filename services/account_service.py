@@ -78,7 +78,6 @@ class AccountService:
         return await self.transaction_repository.get_by_user_id(user.id)
 
     async def get_report(self, user: User, start_date: datetime, end_date: datetime) -> dict:
-        """گزارش یک بازه‌ی زمانی: جمع کل درآمد و هزینه + جمع هر دسته‌بندی."""
 
         rows = await self.transaction_repository.get_category_totals(
             user.id, start_date, end_date)
@@ -87,7 +86,7 @@ class AccountService:
             "count": 0,
             "income": 0,
             "expense": 0,
-            "income_categories": [],   # (نام دسته، مجموع، تعداد)
+            "income_categories": [],   
             "expense_categories": [],
         }
 

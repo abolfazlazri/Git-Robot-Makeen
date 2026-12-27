@@ -2,7 +2,6 @@ from telegram import ReplyKeyboardMarkup
 
 
 class MainMenu:
-    """متن دکمه‌ها و صفحه‌کلیدهای اصلی ربات."""
 
     BTN_INCOME = "💰 ثبت درآمد"
     BTN_EXPENSE = "💸 ثبت هزینه"

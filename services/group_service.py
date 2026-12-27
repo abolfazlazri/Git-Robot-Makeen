@@ -30,7 +30,6 @@ class GroupService:
         return group
 
     async def add_member(self, user: User, group_name: str, username: str) -> User:
-        """فقط سازنده‌ی گروه می‌تواند عضو اضافه کند؛ کاربر اضافه‌شده را برمی‌گرداند."""
 
         group = await self.group_repository.get_by_owner_and_name(user.id, group_name.strip())
         if group is None:
@@ -48,7 +47,6 @@ class GroupService:
         return new_member
 
     async def get_user_groups(self, user: User):
-        """فهرست گروه‌های کاربر: (گروه، نام‌کاربری اعضا)."""
 
         result = []
         for group in await self.group_repository.get_by_user_id(user.id):

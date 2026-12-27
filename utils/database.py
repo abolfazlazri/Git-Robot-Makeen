@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from config.settings import DATABASE_URL
 from models.base import Base
-import models  # noqa: F401  (ثبت همه مدل‌ها)
+import models  
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 

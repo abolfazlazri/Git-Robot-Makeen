@@ -1,10 +1,7 @@
 import hashlib
 import hmac
 import os
-
-
 class Passwords:
-    """هش کردن رمز عبور؛ رمز به صورت متن ساده ذخیره نمی‌شود."""
 
     @staticmethod
     def _derive(password: str, salt: bytes) -> str:

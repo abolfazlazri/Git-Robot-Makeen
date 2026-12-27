@@ -8,10 +8,7 @@ from repositories.implementations.user_repository import UserRepository
 from services.group_service import GroupService
 from utils.database import SessionLocal
 from utils.message import Message
-
-
 class GroupHandler:
-    """منوی گروه‌ها: ساخت گروه، افزودن عضو و فهرست گروه‌ها."""
 
     NEW_NAME = 0
     GROUP_NAME, MEMBER_USERNAME = range(2)
@@ -20,8 +17,6 @@ class GroupHandler:
         if await require_login(update) is None:
             return
         await update.message.reply_text("مدیریت گروه‌ها:", reply_markup=GroupMenu.menu)
-
-    # ---------- ساخت گروه ----------
 
     async def new_group_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update) is None:
@@ -46,8 +41,6 @@ class GroupHandler:
             f"گروه «{group.name}» ساخته شد.\nبا «افزودن عضو» می‌توانی بقیه را اضافه کنی.",
             reply_markup=GroupMenu.menu)
         return ConversationHandler.END
-
-    # ---------- افزودن عضو ----------
 
     async def add_member_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update) is None:
@@ -79,8 +72,6 @@ class GroupHandler:
         await update.message.reply_text(
             f"{new_member.username} به گروه «{group_name}» اضافه شد.", reply_markup=GroupMenu.menu)
         return ConversationHandler.END
-
-    # ---------- گروه‌های من ----------
 
     async def my_groups(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         user = await require_login(update)

@@ -16,10 +16,7 @@ from utils.message import Message
 from utils.validators import Validators
 
 logger = logging.getLogger(__name__)
-
-
 class ReportHandler:
-    """گزارش مالی (به تفکیک دسته‌بندی) و تاریخچه‌ی تراکنش‌ها."""
 
     BTN_TODAY = "امروز"
     BTN_WEEK = "این هفته"
@@ -50,7 +47,6 @@ class ReportHandler:
         await self.send_report(update, choice, start_date, DateUtils.now())
 
     async def send_report(self, update: Update, title, start_date, end_date):
-        """گزارش یک بازه را (کل + به تفکیک دسته‌بندی) می‌سازد و می‌فرستد."""
 
         try:
             async with SessionLocal() as session:
@@ -66,8 +62,6 @@ class ReportHandler:
         except Exception:
             logger.exception("Report service error")
             await update.message.reply_text("دریافت گزارش با خطا مواجه شد.", reply_markup=self.REPORT_MENU)
-
-    # ---------- بازه‌ی دلخواه ----------
 
     async def custom_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if await require_login(update) is None:
@@ -99,7 +93,6 @@ class ReportHandler:
             await update.message.reply_text("تاریخ پایان نباید قبل از تاریخ شروع باشد؛ دوباره بنویس:")
             return self.END_DATE
 
-        # از ابتدای روز شروع تا انتهای روز پایان
         await self.send_report(
             update, f"{start} تا {end}",
             datetime.combine(start, time.min), datetime.combine(end, time.max))
@@ -111,9 +104,7 @@ class ReportHandler:
         context.user_data.pop("report_start", None)
         await update.message.reply_text(Message.CANCELED, reply_markup=self.REPORT_MENU)
         return ConversationHandler.END
-
-    # ---------- تاریخچه ----------
-
+    
     async def history(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             async with SessionLocal() as session:
@@ -125,7 +116,6 @@ class ReportHandler:
                 transactions = await account_service.show_all_transactions(user)
 
                 if transactions:
-                    # گزارش همه‌ی تراکنش‌ها (از اولین تراکنش تا الان) برای نمودار
                     report = await account_service.get_report(
                         user, transactions[0].created_at, DateUtils.now())
 
@@ -144,10 +134,8 @@ class ReportHandler:
         await self.send_chart(update, report)
 
     async def send_chart(self, update: Update, report: dict):
-        """نمودار درصد هر دسته را به صورت تصویر می‌فرستد."""
 
         try:
-            # ساخت تصویر کمی طول می‌کشد؛ در thread جدا اجرا می‌شود تا ربات برای بقیه معطل نماند.
             image = await asyncio.to_thread(Charts.category_pie, report)
 
             if image is not None:

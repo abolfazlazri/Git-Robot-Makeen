@@ -43,13 +43,11 @@ class AuthService:
         await self.user_repository.unlink_tel_id(tel_id)
 
     async def check_email_is_free(self, email: str) -> None:
-        """هر ایمیل فقط برای یک حساب ثبت می‌شود."""
 
         if await self.user_repository.get_by_email(email.lower()):
             raise ValueError("این ایمیل قبلاً ثبت شده است.")
 
     async def check_recovery_email(self, username: str, email: str) -> User:
-        """ایمیل واردشده باید با ایمیل ثبت‌شده‌ی همین نام کاربری یکی باشد."""
 
         user = await self.user_repository.get_by_username(username.lower())
 
@@ -59,7 +57,6 @@ class AuthService:
         return user
 
     async def reset_password(self, username: str, email: str, new_password: str) -> None:
-        """رمز جدید را هش می‌کند و ذخیره می‌کند."""
 
         user = await self.check_recovery_email(username, email)
         user.password = Passwords.hash(new_password)

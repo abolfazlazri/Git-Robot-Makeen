@@ -10,7 +10,6 @@ from interfaces.handlers.admin import AdminHandler
 
 
 class HandlerRegistry:
-    """ساخت Handlerها و ثبت آن‌ها در Application تلگرام."""
 
     def __init__(self):
         self.auth = AuthHandler()
@@ -23,8 +22,8 @@ class HandlerRegistry:
         self.profile = ProfileHandler()
         self.admin = AdminHandler()
 
-    def register(self, application):
-        # ConversationHandlerها اول ثبت می‌شوند تا مکالمه‌ی فعال اولویت داشته باشد.
+    def register(self, application):\
+        
         application.add_handler(self.auth.get_handler())
         application.add_handler(self.transactions.get_handler())
         application.add_handler(self.shared_expense.get_handler())

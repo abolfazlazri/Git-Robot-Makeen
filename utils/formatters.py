@@ -1,5 +1,4 @@
 class Formatters:
-    """ساخت متن پیام‌ها (مبلغ، تراکنش، گزارش)."""
 
     @staticmethod
     def money(amount: int) -> str:
@@ -17,7 +16,6 @@ class Formatters:
 
     @staticmethod
     def category_lines(rows, total: int) -> str:
-        """هر دسته در یک خط: مبلغ، درصد از کل و تعداد تراکنش."""
 
         return "\n".join(
             f"• {name}: {Formatters.money(amount)} ({round(amount * 100 / total)}٪ | {count} تراکنش)"

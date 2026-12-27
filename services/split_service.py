@@ -11,7 +11,6 @@ from services.account_service import AccountService
 
 
 class SplitService:
-    """هزینه‌ی مشترک (دنگ): ثبت، بدهی‌ها، طلب‌ها و تسویه."""
 
     def __init__(self, session):
         self.shared_transaction_repository = SharedTransactionRepository(session)
@@ -21,10 +20,9 @@ class SplitService:
         self.account_service = AccountService(session)
 
     async def create_shared_expense(self, user: User, total: int, category: str, shares: dict[str, int]):
-        """shares سهم دیگران است ({نام‌کاربری: مبلغ})؛ باقی‌مانده سهم خود کاربر می‌شود.
+        
 
-        بدهکارها و سهم‌شان را برمی‌گرداند: ([(بدهکار، سهم)], سهم خود کاربر).
-        """
+        
 
         if not shares:
             raise ValueError("حداقل یک نفر غیر از خودت را وارد کن.")
@@ -64,13 +62,12 @@ class SplitService:
         return debtors, own_share
 
     async def get_original(self, item: SharedTransactionItem):
-        """تراکنش اصلی که این سهم از آن ساخته شده است."""
+        
 
         shared = await self.shared_transaction_repository.get_by_id(item.shared_transaction_id)
         return await self.transaction_repository.get_by_id(shared.transaction_id)
 
     async def get_debts(self, user: User):
-        """بدهی‌های پرداخت‌نشده‌ی کاربر: (سهم، طلبکار، تراکنش)."""
 
         items = await self.item_repository.get_by_user_and_status(
             user.id, SharedTransactionStatus.PENDING.value)
@@ -83,7 +80,6 @@ class SplitService:
         return result
 
     async def get_receivables(self, user: User):
-        """طلب‌های پرداخت‌نشده‌ی کاربر: (سهم، بدهکار، تراکنش)."""
 
         items = await self.item_repository.get_by_creditor_and_status(
             user.id, SharedTransactionStatus.PENDING.value)
@@ -106,7 +102,6 @@ class SplitService:
         return item
 
     async def settle_debt(self, user: User, item_id: int):
-        """پرداخت سهم: از حساب بدهکار کم و به حساب طلبکار اضافه می‌شود."""
 
         item = await self.get_user_item(user, item_id)
         original = await self.get_original(item)
@@ -125,7 +120,6 @@ class SplitService:
         return item
 
     async def reject_debt(self, user: User, item_id: int):
-        """بدهکار می‌تواند سهمی را که درست نمی‌داند رد کند؛ پولی جابه‌جا نمی‌شود."""
 
         item = await self.get_user_item(user, item_id)
 

@@ -9,16 +9,12 @@ from utils.message import Message
 from utils.validators import Validators
 
 logger = logging.getLogger(__name__)
-
-
 class ProfileHandler:
-    """فراموشی رمز عبور: بررسی ایمیل و ثبت رمز جدید."""
 
     USERNAME, EMAIL, PASSWORD_NEW = range(3)
 
     @staticmethod
     async def delete_message(update: Update):
-        """پیام حاوی ایمیل یا رمز از چت پاک می‌شود."""
 
         try:
             await update.message.delete()

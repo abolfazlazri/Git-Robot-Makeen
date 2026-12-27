@@ -14,7 +14,6 @@ class UserRepository(BaseRepository, IUserRepository):
         return await self.session.scalar(stmt)
 
     async def unlink_tel_id(self, tel_id: str) -> None:
-        """هر حساب تلگرام فقط به یک کاربر وصل می‌ماند."""
         await self.session.execute(
             update(User).where(User.tel_id == tel_id).values(tel_id=None))
 

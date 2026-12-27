@@ -10,7 +10,6 @@ class AdminService:
         self.transaction_repository = TransactionRepository(session)
 
     async def get_stats(self) -> dict:
-        """آمار کلی ربات: تعداد کاربران، تعداد تراکنش‌ها و مجموع موجودی کاربران."""
 
         return {
             "users": await self.user_repository.count(),
@@ -19,12 +18,10 @@ class AdminService:
         }
 
     async def get_users(self, limit: int = 30) -> list[User]:
-        """آخرین کاربران ثبت‌نام‌شده."""
 
         return await self.user_repository.get_all(limit)
 
     async def get_user_info(self, username: str) -> tuple[User, int]:
-        """کاربر با نام‌کاربری داده‌شده و تعداد تراکنش‌های او را برمی‌گرداند."""
 
         user = await self.user_repository.get_by_username(username.strip().lower())
         if user is None:
