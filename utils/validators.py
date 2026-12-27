@@ -1,7 +1,5 @@
 import re
 from datetime import datetime
-
-
 class Validators:
 
     @staticmethod

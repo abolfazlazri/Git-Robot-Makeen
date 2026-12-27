@@ -8,8 +8,6 @@ from repositories.implementations.user_repository import UserRepository
 from enums.shared_transaction_status import SharedTransactionStatus
 from enums.deposit_transaction_category import DepositCategory
 from services.account_service import AccountService
-
-
 class SplitService:
 
     def __init__(self, session):
@@ -21,9 +19,6 @@ class SplitService:
 
     async def create_shared_expense(self, user: User, total: int, category: str, shares: dict[str, int]):
         
-
-        
-
         if not shares:
             raise ValueError("حداقل یک نفر غیر از خودت را وارد کن.")
 
@@ -51,7 +46,7 @@ class SplitService:
                 amount=amount,
                 status=SharedTransactionStatus.PENDING.value))
 
-        # سهم خود پرداخت‌کننده همان لحظه تسویه است.
+        
         if own_share > 0:
             await self.item_repository.add(SharedTransactionItem(
                 shared_transaction_id=shared.id,

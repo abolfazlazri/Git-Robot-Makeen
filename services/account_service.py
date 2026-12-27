@@ -5,8 +5,6 @@ from repositories.implementations.transaction_repository import TransactionRepos
 from repositories.implementations.user_repository import UserRepository
 from enums.transaction_type import TransactionType
 from utils.date_utils import DateUtils
-
-
 class AccountService:
 
     def __init__(self, session):

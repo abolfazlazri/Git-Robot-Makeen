@@ -3,8 +3,6 @@ from models.group import Group
 from models.group_member import GroupMember
 from repositories.interfaces.group_repository_interface import IGroupRepository
 from repositories.implementations.base_repository import BaseRepository
-
-
 class GroupRepository(BaseRepository, IGroupRepository):
 
     def __init__(self, session):

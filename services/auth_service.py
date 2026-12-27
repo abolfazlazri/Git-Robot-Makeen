@@ -1,8 +1,6 @@
 from models.user import User
 from repositories.implementations.user_repository import UserRepository
 from utils.passwords import Passwords
-
-
 class AuthService:
 
     def __init__(self, session):
@@ -16,7 +14,7 @@ class AuthService:
 
         await self.check_email_is_free(email)
 
-        # هر حساب تلگرام فقط به یک کاربر وصل می‌ماند.
+
         await self.user_repository.unlink_tel_id(tel_id)
 
         user = User(

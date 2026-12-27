@@ -5,8 +5,6 @@ from repositories.implementations.group_repository import GroupRepository
 from repositories.implementations.group_member_repository import GroupMemberRepository
 from repositories.implementations.user_repository import UserRepository
 from utils.validators import Validators
-
-
 class GroupService:
 
     def __init__(self, session):

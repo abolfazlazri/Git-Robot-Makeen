@@ -1,8 +1,6 @@
 from models.user import User
 from repositories.implementations.transaction_repository import TransactionRepository
 from repositories.implementations.user_repository import UserRepository
-
-
 class AdminService:
 
     def __init__(self, session):

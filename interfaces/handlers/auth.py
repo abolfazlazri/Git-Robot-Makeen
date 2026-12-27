@@ -10,7 +10,6 @@ from utils.validators import Validators
 
 logger = logging.getLogger(__name__)
 class AuthHandler:
-    """مکالمه‌ی چندمرحله‌ای ثبت‌نام و ورود."""
 
     USERNAME, EMAIL, PASSWORD = range(3)
 
@@ -39,7 +38,6 @@ class AuthHandler:
 
         context.user_data['auth_username'] = username
 
-        # ایمیل فقط هنگام ثبت‌نام گرفته می‌شود.
         if context.user_data.get('auth_action') == 'register':
             await update.message.reply_text('ایمیل خود را وارد کن (برای بازیابی رمز عبور):')
             return self.EMAIL
@@ -68,7 +66,7 @@ class AuthHandler:
     async def get_password(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         password = update.message.text
 
-        # پیام حاوی رمز از چت پاک می‌شود.
+        
         try:
             await update.message.delete()
         except Exception:

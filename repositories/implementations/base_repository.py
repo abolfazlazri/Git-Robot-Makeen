@@ -1,7 +1,5 @@
 from sqlalchemy import select
 from repositories.interfaces.irepository import IRepository
-
-
 class BaseRepository(IRepository):
     def __init__(self, session, model):
         self.session = session
