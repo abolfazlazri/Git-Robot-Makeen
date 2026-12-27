@@ -36,3 +36,9 @@ class UserRepository(BaseRepository, IUserRepository):
 
     async def get_total_balance(self) -> int:
         return int(await self.session.scalar(select(func.sum(User.balance))) or 0)
+
+    async def get_for_update(self, user_id: int) -> User | None:
+    stmt = (select(User).where(User.id == user_id)
+            .with_for_update(key_share=True)   # FOR NO KEY UPDATE
+            .execution_options(populate_existing=True))
+    return await self.session.scalar(stmt)
