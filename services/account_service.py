@@ -25,6 +25,8 @@ class AccountService:
         if amount <= 0:
             raise ValueError("مبلغ باید بیشتر از صفر باشد.")
 
+        user = await self.user_repository.get_for_update(user.id)
+
         user.balance += amount
 
         transaction = Transaction(
