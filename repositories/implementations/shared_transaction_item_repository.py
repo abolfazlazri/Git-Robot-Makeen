@@ -64,3 +64,10 @@ class SharedTransactionItemRepository(BaseRepository, ISharedTransactionItemRepo
         await self.session.delete(shared_transaction_item)
         await self.session.flush()
         return True
+
+    async def get_for_update(self, item_id: int) -> SharedTransactionItem | None:
+        stmt = (select(SharedTransactionItem)
+                .where(SharedTransactionItem.id == item_id)
+                .with_for_update()
+                .execution_options(populate_existing=True))
+        return await self.session.scalar(stmt)
