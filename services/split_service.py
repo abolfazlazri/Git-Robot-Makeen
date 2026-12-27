@@ -95,7 +95,7 @@ class SplitService:
         return result
 
     async def get_user_item(self, user: User, item_id: int) -> SharedTransactionItem:
-        item = await self.item_repository.get_by_id(item_id)
+        item = await self.item_repository.get_for_update(item_id)
 
         if item is None or item.user_id != user.id:
             raise ValueError("این بدهی پیدا نشد.")
@@ -110,6 +110,10 @@ class SplitService:
 
         item = await self.get_user_item(user, item_id)
         original = await self.get_original(item)
+
+        for user_id in sorted((user.id, original.user_id)):
+            await self.user_repository.get_for_update(user_id)
+            
         creditor = await self.user_repository.get_by_id(original.user_id)
 
         await self.account_service.withdraw(user, item.amount, original.category_name, is_shared=True)
