@@ -55,7 +55,8 @@ class TransactionRepository(BaseRepository, ITransactionRepository):
         result = await self.session.scalars(stmt)
         
         return list(result.all())
-
+    
+    #برای استفاده در آینده
     async def delete(self, transaction_id: int) -> bool:
         transaction = await self.get_by_id(transaction_id)
 
