@@ -58,6 +58,5 @@ class AuthService:
 
         user = await self.check_recovery_email(username, email)
         user.password = Passwords.hash(new_password)
-        # بعد از تغییر رمز، حساب از تلگرام قبلی خارج می‌شود و باید دوباره وارد شد.
         user.tel_id = None
         await self.user_repository.update(user)
