@@ -40,6 +40,5 @@ class FinanceBot:
 
 if __name__ == "__main__":
     logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
-    # توکن ربات در آدرس درخواست‌های httpx دیده می‌شود؛ لاگ آن را خاموش نگه می‌داریم.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     FinanceBot().run()
