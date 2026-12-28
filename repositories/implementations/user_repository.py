@@ -38,6 +38,6 @@ class UserRepository(BaseRepository, IUserRepository):
 
     async def get_for_update(self, user_id: int) -> User | None:
         stmt = (select(User).where(User.id == user_id)
-                .with_for_update(key_share=True)   # FOR NO KEY UPDATE
+                .with_for_update() 
                 .execution_options(populate_existing=True))
         return await self.session.scalar(stmt)
