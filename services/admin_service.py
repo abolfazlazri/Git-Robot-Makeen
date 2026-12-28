@@ -8,7 +8,6 @@ class AdminService:
         self.transaction_repository = TransactionRepository(session)
 
     async def get_stats(self) -> dict:
-
         return {
             "users": await self.user_repository.count(),
             "transactions": await self.transaction_repository.count_all(),
@@ -16,7 +15,6 @@ class AdminService:
         }
 
     async def get_users(self, limit: int = 30) -> list[User]:
-
         return await self.user_repository.get_all(limit)
 
     async def get_user_info(self, username: str) -> tuple[User, int]:
@@ -26,4 +24,6 @@ class AdminService:
             raise ValueError(f"کاربر {username.strip()} پیدا نشد.")
 
         transactions = await self.transaction_repository.get_by_user_id(user.id)
+
+
         return user, len(transactions)
